@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: emmettl/motionstudies
-          ref: eedc6309450903d7c122118db07b347e78377e11
+          ref: 5d9ed91b3e4cad8e33e5ab3fc1eb3f628fc1e431
           path: hosting-tools
           persist-credentials: false
       - name: Set up Node
