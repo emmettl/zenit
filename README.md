@@ -10,7 +10,7 @@ ZENIT now opens a three-family population: **635 retained independent movers**, 
 
 Visible, non-reduced-motion sessions open into the automatic **one-minute journey** at **600×**. Whole-orbit framing uses linear physical distances and pulls back enough for the outer population, adapting to portrait aspect ratio. Near-Earth framing uses the original close view. Station movers are cyan, navigation violet, geosynchronous amber; shared navigation/geosynchronous membership is mint. These are source groups rather than complete orbital-regime partitions.
 
-**Watch Sydney pass** seeks to 90 study seconds before culmination, pauses the study during descent, then starts 10× playback on arrival. Reduced motion jumps directly and stays paused. Clicking the culmination reading seeks to the peak without starting playback. Manual camera and clock controls remain available in exploration; hidden tabs pause both journey and clock. Free clock playback loops at the dated window boundaries.
+**Watch Sydney pass** seeks to the start of the watch (see [Passes you could see](#passes-you-could-see)), pauses the study during descent, then starts 10× playback on arrival. Reduced motion jumps directly and stays paused. Clicking the culmination reading seeks to the peak without starting playback. Manual camera and clock controls remain available in exploration; hidden tabs pause both journey and clock. Free clock playback loops at the dated window boundaries.
 
 The frozen twelve-hour window is **7 October 2026, 11:58:49–23:58:49 UTC**. The modelled pass rises at **17:53:22.867**, culminates at **17:58:49** at **44.9° elevation**, and sets at **18:04:12.677 UTC**. The Sun is about **17.9° below the horizon** at culmination. The original ISS elements give Zurich daytime passes; the added morning window supplies a Tiangong night sequence there. This is a replay from dated elements, not a live position service or an optical visibility prediction.
 
@@ -18,7 +18,7 @@ The frozen twelve-hour window is **7 October 2026, 11:58:49–23:58:49 UTC**. Th
 
 Open **Explore → Your sky** to choose a viewpoint, or **Inspect records** for the full place controls. Choose Sydney, Zurich, Toronto, Singapore or Cape Town. Changing place pauses at the displayed UTC and updates the WGS84 observer, local horizon, compass, stellar labels, solar fade and trails together; world positions remain fixed at that UTC.
 
-Each preset offers an actual complete station pass above 20°. **Play [place] journey** follows ISS (NORAD 25544) or Tiangong / Tianhe (48274), preserving the station identity through the opening, descent and sky hold. Daylight passes are labelled; where another window contains a night sequence, a single button selects it and plays that sequence. Zurich and Toronto use Tiangong in the 9 October morning window. The original Sydney ISS sequence remains the default.
+Each preset offers an actual complete station pass above 20°, chosen for the time it spends sunlit in a dark sky. **Play [place] journey** follows ISS (NORAD 25544) or Tiangong / Tianhe (48274), preserving the station identity through the opening, descent and sky hold. Passes in daylight or in Earth's shadow are labelled; where another window contains a sunlit sequence, a single button selects it and plays that sequence. Zurich and Toronto use Tiangong in the 9 October morning window. The original Sydney ISS sequence remains the default.
 
 **Choose your own point** accepts latitude, longitude and a declared height above WGS84, or lets you turn the globe and tap its surface. Dragging turns Earth without selecting; Escape or Cancel ends picking. Custom passes are calculated in a separate bounded worker from the retained ISS/Tianhe elements. A location without a complete >=20° pass is reported plainly. Custom heights range from 1 m to 10 km; no terrain, weather, geolocation or device-orientation service is used.
 
@@ -31,6 +31,14 @@ Each preset offers an actual complete station pass above 20°. **Play [place] jo
 All windows retain the same 5,070 HYG stars and per-object 24-hour element-offset limit. Date switches verify the indexed manifest and both payload hashes before replacing the pair; obsolete requests are aborted and an error retains the previous window. The [new release audit](docs/evidence/observer-window-releases-2026-10-09.json) records four bounded successful captures at 22:46 UTC on 8 October, source hashes, rules, exclusions and pass calculations. Raw captures remain private to the ignored work store. Reproduce with `node scripts/compile-observer-windows.mjs` after restoring those exact captures; CI and visitors never acquire sources.
 
 The additional numerical fixtures compare 75 observer/ISS/Tianhe cases with independent Python sgp4 and Astropy/PyERFA. PEF omits reference ITRS polar motion; the 50 m frame allowance is converted into an azimuth allowance near zenith. It does not measure orbital prediction accuracy. The original cohort details below describe the preserved 7 October release.
+
+## Passes you could see
+
+A station is only seen when sunlight reaches it, the sky below is dark and it is clear of the horizon. The pass search records the longest unbroken stretch that meets all three: the whole solar disc clear of a spherical Earth, the Sun at or below −6° at the observer, and the station at or above 10°, for at least 60 seconds. `recommendedPass` ranks those stretches first by how much of the 200-second watch they fill, then by height. A journey plays only from a pass with such a stretch. Where the open window has none, Journey switches to the window that does.
+
+The 20-second watch covers 200 study seconds. A station that leaves or enters Earth's shadow does so inside the watch, with 55 study seconds of darkness kept on that side; otherwise the watch is centred on the highest visible point. The default Sydney ISS leaves the shadow at 17:59:30 UTC, so its watch starts at 17:58:35. One line in the quiet sky says whether the station is dark or in sunlight, and a warm glint marks the sunlit station. The glint is an authored mark for sunlight, not a brightness prediction.
+
+During the watch the gaze rests on the middle of the pass and turns only as far as the frame needs to keep the station inside it. A narrow phone pans; a wide screen stays nearly still. `src/pass-watch.test.ts` checks every journey at phone, tablet and desktop shapes. `node scripts/compile-sequences.mjs` chooses the passes again from the published element sets, offline, without changing any payload or manifest.
 
 ## Cohort evidence and eligibility
 
@@ -60,11 +68,11 @@ The automatic **60-second journey** begins after the source loaders settle and t
 
 | Real time | Composition | Shared dated clock |
 | --- | --- | --- |
-| 0–12 s | Stations, navigation, geosynchronous families; four seconds each | 600×, from 15:57:19 to 17:57:19 UTC |
-| 12–16 s | Pick out ISS / ZARYA before descent | Held at 17:57:19 UTC |
-| 16–28 s | Twelve-second descent, horizon hold and upward reveal | Held at 17:57:19 UTC |
-| 28–48 s | Sky above Sydney, selected ISS and its model trail | 10×; culmination nine seconds into the sky hold |
-| 48–60 s | Reverse the camera path back to orbit | Held at 18:00:39 UTC |
+| 0–12 s | Stations, navigation, geosynchronous families; four seconds each | 600×, from 15:58:35 to 17:58:35 UTC |
+| 12–16 s | Pick out ISS / ZARYA before descent | Held at 17:58:35 UTC |
+| 16–28 s | Twelve-second descent, horizon hold and upward reveal | Held at 17:58:35 UTC |
+| 28–48 s | Sky above Sydney, selected ISS and its model trail | 10×; the ISS lights up between three and six seconds into the sky hold |
+| 48–60 s | Reverse the camera path back to orbit | Held at 18:01:55 UTC |
 
 The opening gently emphasises stations, navigation and geosynchronous members in turn, then labels the ISS as the station followed into Sydney. The camera frames each family at its own scale: close for stations, farther out for navigation, wide for geosynchronous members, then toward the displayed station before descent. Distance changes ease logarithmically with a fixed 43° lens; physical distances remain linear and portrait framing keeps the shells in view. Unemphasised objects remain present and shared memberships keep one glyph. This is an authored opacity/size treatment, not filtering or a satellite brightness prediction. Captions give median WGS84 model height from eligible independent movers in the displayed worker packet, and median mean orbital period from the retained mean-motion values. Heights are rounded to 10 km and periods to 0.1 h. Counts and medians may change with source age eligibility; docked attachments are excluded. The ISS beat holds the initial pass UTC for four seconds before the twelve-second descent, preserving its identity and model position into the landing. Opening captions are shown in the compact journey view; Show panels restores source inspection.
 

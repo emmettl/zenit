@@ -53,7 +53,10 @@ test('pointer cancellation avoids selection, surface recenter respects family fi
   await expect(canvas).not.toHaveAttribute('data-camera-rotation',rotation!);await expect(canvas).toHaveAttribute('data-study-time',time!)
   await expect(page.locator('.cinematic-object')).toContainText('NORAD 25544')
   if(isMobile){
-    const label=page.locator('.sky-star-label:visible').first();await expect(label).toBeVisible();const id=await label.getAttribute('data-star-id')
+    const label=page.locator('.sky-star-label:visible').first()
+    // The pass opens on a patch of sky without a bright named star; turn until one is labelled.
+    for(let turn=0;turn<40&&!await label.count();turn++)await canvas.press('ArrowRight')
+    await expect(label).toBeVisible();const id=await label.getAttribute('data-star-id')
     await page.touchscreen.tap(Number(await label.getAttribute('data-anchor-x')),Number(await label.getAttribute('data-anchor-y')))
     await page.getByRole('button',{name:'Show panels',exact:true}).click();await expect(page.getByLabel('Named star',{exact:true})).toHaveValue(id!)
   }else await page.getByRole('button',{name:'Show panels',exact:true}).click()
@@ -66,7 +69,7 @@ test('pointer cancellation avoids selection, surface recenter respects family fi
 test('a surface gesture pauses the journey in the same pose and dated sky without opening panels; replay clears custom aim',async({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'});await page.clock.install({time:new Date('2026-10-08T12:00:00Z')});await page.clock.pauseAt('2026-10-08T12:00:01Z');await page.goto('/')
   await expect(page.getByRole('button',{name:'Explore freely',exact:true})).toBeVisible();const elapsed=Number(await page.locator('main').getAttribute('data-journey-elapsed'));await page.clock.fastForward(37000-elapsed);await page.clock.runFor(100)
-  const canvas=page.locator('canvas'),requested=Date.parse('2026-10-07T17:57:19Z')+(Number(await page.locator('main').getAttribute('data-journey-elapsed'))-28000)*10
+  const canvas=page.locator('canvas'),requested=Date.parse('2026-10-07T17:58:35Z')+(Number(await page.locator('main').getAttribute('data-journey-elapsed'))-28000)*10
   // A frozen fake clock may stop just before the 33 ms sampling timer.
   // Handover preserves the accepted scene, which can be one sample behind the request.
   await expect.poll(async()=>requested-Number(await canvas.getAttribute('data-study-time'))).toBeLessThanOrEqual(330)

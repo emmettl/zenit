@@ -18,7 +18,7 @@ test('surface autoplay fades the interface after landing; one native tap reveals
   await expect(page.locator('.cinematic-object')).toContainText('NORAD 25544');await expect(page.getByRole('region',{name:'Object catalogue'})).toBeHidden();await expect(page.getByRole('button',{name:'Explore freely',exact:true})).toBeVisible()
   await page.clock.runFor(4500);await expect(main).toHaveAttribute('data-interface','quiet')
   await page.getByRole('button',{name:'Pause study',exact:true}).click();await expect(main).toHaveAttribute('data-interface','visible');await expect(page.getByRole('button',{name:'Play study',exact:true})).toBeFocused()
-  const held=await main.getAttribute('data-journey-elapsed');await page.clock.runFor(100);await expect(canvas).toHaveAttribute('data-study-time',String(Date.parse('2026-10-07T17:57:19Z')+(Number(held)-28000)*10));const paused=await canvas.getAttribute('data-study-time');await page.clock.runFor(2000);await expect(main).toHaveAttribute('data-journey-elapsed',held!);await expect(canvas).toHaveAttribute('data-study-time',paused!)
+  const held=await main.getAttribute('data-journey-elapsed');await page.clock.runFor(100);await expect(canvas).toHaveAttribute('data-study-time',String(Date.parse('2026-10-07T17:58:35Z')+(Number(held)-28000)*10));const paused=await canvas.getAttribute('data-study-time');await page.clock.runFor(2000);await expect(main).toHaveAttribute('data-journey-elapsed',held!);await expect(canvas).toHaveAttribute('data-study-time',paused!)
 })
 
 test('keyboard reveal retains controls while focused and loop/ascent restore the authored interface',async({page})=>{

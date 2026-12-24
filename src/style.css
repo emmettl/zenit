@@ -295,3 +295,9 @@ main:not(.cinematic) .horizon-compass{top:52px;right:36px}
 .exploring.cinematic .controls button{min-height:44px}
 
 .explorer-card.debris-entry{display:block;text-decoration:none;border:1px solid #63513e;border-left:2px solid #e4b17d;border-radius:3px}.explorer-card.debris-entry:hover{background:#1b303c}.explorer-card.debris-entry>span{color:#e4b17d}
+
+/* One line of light during the quiet watch: why the station is dim, then why it is not. */
+.quiet-light{position:fixed;z-index:3;left:26px;bottom:20px;min-height:44px;margin:0;display:flex;align-items:center;gap:10px;color:#a5b6c1;font:11px/1.5 'DM Mono',monospace;pointer-events:none;text-shadow:0 0 6px #05090e;max-width:calc(100% - 140px)}
+.quiet-light::before{content:'';flex:none;width:6px;height:6px;border:1px solid #a5b6c1;border-radius:50%}
+.quiet-light[data-lit=true]{color:#fff3da}.quiet-light[data-lit=true]::before{background:#fff3da;border-color:#fff3da;box-shadow:0 0 8px #fff3da}
+@media(max-width:650px){.quiet-light{left:16px;bottom:16px}}
