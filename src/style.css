@@ -301,3 +301,25 @@ main:not(.cinematic) .horizon-compass{top:52px;right:36px}
 .quiet-light::before{content:'';flex:none;width:6px;height:6px;border:1px solid #a5b6c1;border-radius:50%}
 .quiet-light[data-lit=true]{color:#fff3da}.quiet-light[data-lit=true]::before{background:#fff3da;border-color:#fff3da;box-shadow:0 0 8px #fff3da}
 @media(max-width:650px){.quiet-light{left:16px;bottom:16px}}
+
+/* Phones: the scene keeps the middle of the screen. Hidden lines stay available to assistive technology. */
+@media(max-width:650px) and (min-height:501px){
+  .journey.cinematic .controls .cinematic-object,.journey.cinematic .controls .control-heading,.journey.cinematic .controls .position-state,.journey.cinematic .controls .camera-state,
+  .exploring[data-guide=closed].cinematic .controls .cinematic-object,.exploring[data-guide=closed].cinematic .controls .control-heading,.exploring[data-guide=closed].cinematic .controls .position-state,
+  .journey .introduction-note,.journey:not([data-introduction=none]) .composition .eyebrow{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .journey.cinematic .controls{left:12px;right:12px;transform:none;width:auto;display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:#07121bb8}
+  .journey.cinematic .controls .study-time{flex:0 0 100%;margin:0;font-size:11px;text-align:center}
+  .journey.cinematic .controls .clock-buttons,.journey.cinematic .controls .camera-buttons{margin:0;flex-wrap:nowrap;gap:6px}
+  .journey.cinematic .controls .clock-buttons{flex:1}.journey.cinematic .controls .camera-buttons{flex:2}
+  .journey.cinematic .controls button{flex:1;min-height:44px;padding:6px;white-space:nowrap}
+  .journey.cinematic .controls button[title]{display:none}
+  .journey .introduction{top:120px}
+  .journey:not([data-introduction=none]) .composition{top:78px}
+  .journey:not([data-introduction=none]) .composition h2{margin:8px 0}
+  .introduction-step{margin-bottom:5px}.introduction-reading{gap:0;font-size:11px}
+  .exploring[data-guide=closed].cinematic .controls{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:4px 8px;padding:8px 10px;background:#07121bcc}
+  .exploring[data-guide=closed].cinematic .controls>*{grid-column:1 / -1}
+  .exploring[data-guide=closed].cinematic .controls .study-time{grid-column:1;grid-row:1;margin:0;font-size:11px}
+  .exploring[data-guide=closed].cinematic .controls .camera-buttons{grid-column:2;grid-row:1;margin:0}
+  .exploring[data-guide=closed].cinematic .controls .clock-buttons,.exploring[data-guide=closed].cinematic .controls .camera-navigation{margin:0}
+}
