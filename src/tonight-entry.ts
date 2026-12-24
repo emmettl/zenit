@@ -74,12 +74,13 @@ async function start(){
   }
   const listen=(event:Event)=>{const reading=event as unknown as Reading;if(reading.alpha===null)return;heard=true;if(event.type==='deviceorientation'&&reading.webkitCompassHeading===undefined&&!reading.absolute)return
     device.read(reading,screen.orientation?.angle??0,declination(observer.latitude,observer.longitude))}
-  function letGo(){holding=false;stage.hold(null);guide.hidden=true;el('hold').textContent='Hold up my phone';for(const name of ['deviceorientation','deviceorientationabsolute'])removeEventListener(name,listen);mode()}
+  let patience=0
+  function letGo(){clearTimeout(patience);holding=false;stage.hold(null);guide.hidden=true;el('hold').textContent='Hold up my phone';for(const name of ['deviceorientation','deviceorientationabsolute'])removeEventListener(name,listen);mode()}
   el('hold').onclick=async()=>{
     if(holding){letGo();return}say('')
     if(!await askForMotion()){say('No movement access, and that is fine. Drag the sky to look around.');return}
     holding=true;heard=false;device.trim=0;el('hold').textContent='Put it down';for(const name of ['deviceorientation','deviceorientationabsolute'])addEventListener(name,listen);mode()
-    setTimeout(()=>{if(holding&&!heard){letGo();say('This device does not report which way it points. Open this page on a phone, or drag the sky.')}},2500)
+    clearTimeout(patience);patience=window.setTimeout(()=>{if(holding&&!heard){letGo();say('This device does not report which way it points. Open this page on a phone, or drag the sky.')}},2500)
   }
   handleGaze(stage,(dx,dy)=>{if(holding){device.trim+=dx;return}stage.look({altitude:stage.gaze.altitude+dy,azimuth:stage.gaze.azimuth+dx})})
 

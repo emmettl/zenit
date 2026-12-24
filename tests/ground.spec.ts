@@ -24,9 +24,20 @@ test.describe('tonight, above you',()=>{
     const sent:string[]=[];page.on('request',request=>sent.push(request.url()+(request.postData()??'')))
     await page.addInitScript(()=>{navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:47.4123,longitude:8.4321,altitude:null}} as GeolocationPosition);if(!('DeviceOrientationEvent' in window))Object.assign(window,{DeviceOrientationEvent:Event})})
     await tonight(page);await expect(page.locator('#headline')).toContainText('Look up at',{timeout:20000});await page.getByRole('button',{name:'Use my location'}).click();await expect(page.locator('#place')).toHaveValue('own');await expect(page.locator('#headline')).toContainText('Look up at');await expect(canvas(page)).toHaveAttribute('data-skyline','none')
-    const turn=(alpha:number,beta:number,heading:number)=>page.evaluate(v=>{for(let i=0;i<40;i++)dispatchEvent(Object.assign(new Event('deviceorientation'),{alpha:v[0],beta:v[1],gamma:0,webkitCompassHeading:v[2],webkitCompassAccuracy:5}))},[alpha,beta,heading])
-    await page.getByRole('button',{name:'Hold up my phone'}).click();await expect(page.locator('body')).toHaveAttribute('data-mode','held');await turn(0,120,0);await expect(page.locator('#guide')).toContainText('flat like a map');await turn(0,30,0);await expect(canvas(page)).toHaveAttribute('data-held','true');await turn(0,115,180);await expect(page.locator('#guide')).toContainText('Turn')
+    // A phone reports its direction all the time, so keep the last reading coming; the burst settles the smoothing.
+    const turn=(alpha:number,beta:number,heading:number)=>page.evaluate(v=>{
+      const state=window as unknown as {reading?:number[]},send=()=>{const [alpha,beta,heading]=state.reading!;dispatchEvent(Object.assign(new Event('deviceorientation'),{alpha,beta,gamma:0,webkitCompassHeading:heading,webkitCompassAccuracy:5}))}
+      if(!state.reading)setInterval(send,50);state.reading=v;for(let i=0;i<40;i++)send()
+    },[alpha,beta,heading])
+    await turn(0,120,0);await page.getByRole('button',{name:'Hold up my phone'}).click();await expect(page.locator('body')).toHaveAttribute('data-mode','held');await turn(0,120,0);await expect(page.locator('#guide')).toContainText('flat like a map');await turn(0,30,0);await expect(canvas(page)).toHaveAttribute('data-held','true');await turn(0,115,180);await expect(page.locator('#guide')).toContainText('Turn')
     await page.getByRole('button',{name:'Put it down'}).click();await expect(canvas(page)).toHaveAttribute('data-held','false');expect(sent.filter(x=>x.includes('47.4')||x.includes('8.43'))).toEqual([])
+  })
+  test('a silent device is told so, and a second try gets its full wait',async({page})=>{
+    await page.addInitScript(()=>{if(!('DeviceOrientationEvent' in window))Object.assign(window,{DeviceOrientationEvent:Event})})
+    await tonight(page);await expect(page.locator('#headline')).toContainText('Look up at',{timeout:20000});await page.clock.pauseAt(new Date(Date.parse(now)+600000))
+    const body=page.locator('body');await page.getByRole('button',{name:'Hold up my phone'}).click();await expect(body).toHaveAttribute('data-mode','held');await page.clock.runFor(1500)
+    await page.getByRole('button',{name:'Put it down'}).click();await page.getByRole('button',{name:'Hold up my phone'}).click();await page.clock.runFor(1500);await expect(body).toHaveAttribute('data-mode','held')
+    await page.clock.runFor(1500);await expect(body).toHaveAttribute('data-mode','page');await expect(page.locator('#note')).toContainText('does not report which way it points')
   })
 })
 test('the crowd above one evening goes dark, and can be paused, moved and placed',async({page})=>{
