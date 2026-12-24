@@ -43,7 +43,7 @@ test('orbital gesture takes over; enabling reduced motion freezes a journey with
   await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/')
   await expect(page.getByRole('button',{name:'Explore freely',exact:true})).toBeVisible({timeout:15000});await canvas(page).press('ArrowRight')
   await expect(page.locator('main')).toHaveAttribute('data-journey-phase','Exploring');await expect(page.getByRole('button',{name:'Play study',exact:true})).toBeVisible()
-  await page.getByRole('button',{name:'Replay journey',exact:true}).click();await page.emulateMedia({reducedMotion:'reduce'})
+  await page.getByRole('button',{name:'Journey',exact:true}).click();await page.emulateMedia({reducedMotion:'reduce'})
   await expect(page.locator('main')).toHaveAttribute('data-journey-phase','Exploring');await expect(page.getByRole('button',{name:'Play study',exact:true})).toBeVisible()
   const time=await canvas(page).getAttribute('data-study-time'),pose=await canvas(page).getAttribute('data-camera-position')
   await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(150)

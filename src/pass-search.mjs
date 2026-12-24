@@ -10,7 +10,7 @@ export function fullySunlit(position,date){
 }
 export function searchPasses(orbit,observer,objectId='25544',name='ISS / ZARYA'){
  const site={latitude:observer.latitude*Math.PI/180,longitude:observer.longitude*Math.PI/180,height:observer.heightKm},passes=[]
- const sample=time=>{if(time<orbit.start||time>orbit.end||Math.abs(time-orbit.epoch)>86400000)return null;const pv=sgp4({...orbit.baseline},(time-orbit.epoch)/60000);if(!pv)return null;const look=ecfToLookAngles(site,eciToEcf(pv.position,gstime(new Date(time))));return {time,position:pv.position,altitude:look.elevation*180/Math.PI,azimuth:look.azimuth*180/Math.PI,rangeKm:look.rangeSat}}
+ const sample=time=>{if(time<orbit.start||time>orbit.end||Math.abs(time-orbit.epoch)>(orbit.maximumAge??86400000))return null;const pv=sgp4({...orbit.baseline},(time-orbit.epoch)/60000);if(!pv)return null;const look=ecfToLookAngles(site,eciToEcf(pv.position,gstime(new Date(time))));return {time,position:pv.position,altitude:look.elevation*180/Math.PI,azimuth:look.azimuth*180/Math.PI,rangeKm:look.rangeSat}}
  const crossing=(lo,hi)=>{const before=(sample(lo)?.altitude??-90)>0;while(hi-lo>1){const mid=Math.floor((lo+hi)/2);if(((sample(mid)?.altitude??-90)>0)===before)lo=mid;else hi=mid}return hi}
  const sunAltitude=time=>{const date=new Date(time),sun=RotateVector(Rotation_EQJ_HOR(date,new Observer(observer.latitude,observer.longitude,observer.heightKm*1000)),GeoVector(Body.Sun,date,false));return Math.asin(sun.z/Math.hypot(sun.x,sun.y,sun.z))*180/Math.PI}
  /** What the station leaves or meets at the edge of a visible stretch. */

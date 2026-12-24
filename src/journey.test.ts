@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest'
-import {journeySample,JOURNEY_DURATION,JOURNEY} from './journey'
+import {journeySample,journeyDuration,JOURNEY_DURATION,JOURNEY} from './journey'
 import {cameraPose,ARRIVAL,LOOK_UP} from './camera'
 const initial=Date.parse('2026-10-07T17:57:19Z'),start=Date.parse('2026-10-07T11:58:49Z'),end=Date.parse('2026-10-07T23:58:49Z')
 const sample=(t:number)=>journeySample(t,initial,start,end)
@@ -26,5 +26,11 @@ describe('dated cinematic journey',()=>{
     expect(sample(1000).opacity).toBe(1);expect(sample(59000).opacity).toBe(1)
     expect(sample(JOURNEY_DURATION+321)).toEqual(sample(321));expect(sample(JOURNEY_DURATION*5+321)).toEqual(sample(321))
     expect(cameraPose(sample(0).progress).position.distanceTo(cameraPose(sample(60000-.001).progress).position)).toBeLessThan(1e-6)
+  })
+  it('adds the closing crowd after the same journey, behind black at both ends',()=>{
+    const whole=(t:number)=>journeySample(t,initial,start,end,'Sydney',true)
+    for(const t of [0,9000,30000,59000,59900])expect(whole(t)).toEqual(sample(t))
+    expect(journeyDuration(false)).toBe(JOURNEY_DURATION);expect(whole(JOURNEY_DURATION).opacity).toBeCloseTo(0,8);expect(whole(journeyDuration(true)-.001).opacity).toBeLessThan(1e-6)
+    expect(whole(JOURNEY_DURATION+4000)).toMatchObject({crowd:4000,progress:0,opacity:1,stage:'The crowd in orbit'});expect(whole(journeyDuration(true)+321)).toEqual(sample(321));expect(sample(JOURNEY_DURATION+4000).crowd).toBeNull()
   })
 })

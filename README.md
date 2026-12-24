@@ -92,6 +92,20 @@ Free exploration retains the twelve-hour clock loop, with forward and reverse wr
 
 The persistent Journey / Explore navigation gives the retained world its own workspace. Explore pauses at the displayed packet UTC and opens three starting points: orbital families at near-Earth, navigation and geosynchronous scales; a local sky with place and dated-window choices; and prompts to follow the ISS, watch the distant ring or compare places at one instant. Choosing a destination clears the guide from the scene; Browse exploration brings it back. Family choices explicitly filter the population and keep overlapping identities unique. See all families together restores the complete view. Camera choices retain the shared clock; Meet a station deliberately seeks to its retained culmination and stays paused. Discover playback respects reduced motion. Inspect records opens the full source, selection, coordinate and filter controls; Explore returns to the workspace. Journey restarts the selected place’s retained night sequence.
 
+## Tonight, above you
+
+`/tonight/` leaves the dated studies and looks at the visitor's own sky. It names the next time a station crosses in sunlight under a dark sky, says in one sentence where to look, shows the crossing at twelve times its speed, and lists the next three days. It opens on the preset that matches the browser's time zone, so it is complete before anything is asked. **Use my location** and **Hold up my phone** ask only when tapped. Both are used on the device and never sent or stored.
+
+`.github/workflows/tonight.yml` runs `scripts/collect-tonight.mjs` twice a day. It makes one request each for CelesTrak's *stations* and *visual* groups and commits a small file with its source hashes to the `tonight-feed` branch, whose history is the retained source. The page reads that file; it needs no build or deployment, and no visitor contacts the provider. Elements are used for up to 72 hours here instead of the studies' 24, and the page says so. After that it gives no time at all rather than a doubtful one.
+
+Held up, the phone's angles turn the sky. An iPhone's turning angle starts anywhere, so north comes from its compass, read only while the phone is tilted like a map. `src/declination.json` corrects magnetic to true north from a coarse World Magnetic Model grid for 2027. Dragging lines the picture up by hand. A phone compass is often several degrees out.
+
+## The whole crowd, from dusk
+
+`/from-dusk/` plays one evening at one named place with all 10,642 retained Starlink satellites, a hundred times faster than life. Each is drawn while it is above the horizon and goes dark when it meets Earth's shadow. Sydney and Singapore use the evening of 2 November 2026; Zurich, Cape Town and Toronto use 1 November, so that at least 95 % of the crowd stays within 24 hours of its elements everywhere; the rest drop out. A worker calculates direct SGP4 positions every 20 seconds and the page joins them with straight lines, an error of under half a kilometre. The amber glow of a satellite going out is authored and longer than life.
+
+The journey ends on the same population seen from orbit. `scripts/compile-crowd.mjs` packs three positions, four minutes apart, for the 10,628 satellites eligible throughout; the scene turns between them with at most 8 km error. It loads during the descent. If it does not arrive, the journey repeats without it.
+
 ## Camera interaction
 
 Drag the sky to orbit Earth and scroll to zoom. Clicking a visible satellite selects and follows it; the object selector and **Focus and follow** button provide the same route without precision pointing. Attachments focus on their parent station. While following, drag around the selected object and zoom toward or away from it. **Stop following** returns to the previous Earth view; **Reset orbital view** restores the chosen whole/near framing. On a touch screen, pinch with two fingers; the zoom buttons work too. Touching the scene takes over from the journey without opening the panels. Focus the sky for arrow-key orbiting, plus/minus zoom and Home reset.

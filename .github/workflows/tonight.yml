@@ -1,0 +1,47 @@
+name: Collect tonight's orbits
+
+# Two small requests to CelesTrak, twice a day, kept as commits on the tonight-feed branch.
+# The page reads that branch, so a new day needs no build and no deployment.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+    - cron: '23 15 * * *'
+  workflow_dispatch:
+  # A change to the collector is tried against the real provider before it lands. Nothing is written.
+  pull_request:
+    paths: [scripts/collect-tonight.mjs, scripts/tonight-feed.mjs, .github/workflows/tonight.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tonight-${{ github.ref }}
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/collect-tonight.mjs "$RUNNER_TEMP/tonight.json"
+      - name: Keep the new elements
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git fetch --depth 1 origin tonight-feed; then
+            git checkout -B tonight-feed FETCH_HEAD
+          else
+            git checkout --orphan tonight-feed
+            git rm -rfq .
+            printf '%s\n' 'Orbital elements for ZENIT / Tonight, collected twice a day.' 'CelesTrak standard GP; USSPACECOM / 18th Space Defense Squadron via Space-Track.org.' 'Redistribution with citation: https://www.space-track.org/documentation#/odr' > README.md
+          fi
+          cp "$RUNNER_TEMP/tonight.json" tonight.json
+          git add README.md tonight.json
+          git commit -m "Orbits collected $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin tonight-feed

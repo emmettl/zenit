@@ -1,24 +1,26 @@
 import {useEffect,useRef} from 'react'
-import {BufferGeometry,DirectionalLight,Float32BufferAttribute,HemisphereLight,Line,LineBasicMaterial,LineSegments,Mesh,MeshPhongMaterial,PerspectiveCamera,PlaneGeometry,Points,Scene,ShaderMaterial,Vector3,WebGLRenderer,Raycaster,Ray,Sphere} from 'three'
+import {BufferGeometry,DirectionalLight,Float32BufferAttribute,HemisphereLight,Line,LineBasicMaterial,LineSegments,Mesh,MeshPhongMaterial,PerspectiveCamera,Points,Scene,ShaderMaterial,Vector3,WebGLRenderer,Raycaster,Ray,Sphere} from 'three'
 import {illumination,illuminationWeight,solarSampler} from './illumination'
 import {cameraPose,earthSurface,OBSERVER,observerNormal,POLAR_RATIO,orbitalCamera,orbitView,type CameraPose,type OrbitalView,ARRIVAL,cameraPhase,smoothBetween} from './camera'
-import {blockedByEarth,type Catalogue,catalogueDirection,stellarRotation,starColour,twilightOpacity} from './stellar'
+import {blockedByEarth,type Catalogue,stellarRotation,twilightOpacity} from './stellar'
 import {type Orbit,type Propagator,orbitalPosition,orbitalTrailSamples} from './orbital'
 import {earthTexture,earthGeometry,land} from './geography'
 import {openingCamera} from './opening-camera'
 import {observerKey,type ObserverLocation} from './observer'
 import type {StationPass} from './pass-search.mjs'
 import {watchGaze} from './pass-watch'
+import {groundLayer,starField} from './sky-field'
 import {skylineView} from './skyline'
+import {crowdCamera,crowdView,type Crowd} from './crowd'
 import {eciToGeodetic} from 'satellite.js'
 import {type Reveal,moverEmphasis} from './introduction'
 import {skyView,turnSky,skyPose,type SkyView} from './sky-camera'
 import {brightAnchors,compassBearing,COMPASS_POINTS,orientationOpacity,surfaceLabels,type ScreenBox} from './orientation'
 import {surfaceTrailVertices} from './surface-trails'
 import {type Cohorts,type PopulationFrame,type GroupId,GROUP_IDS,enabledMover,groupColour} from './cohorts'
-interface Props {observer:ObserverLocation;heroId:string;hero:Propagator|null;pass:StationPass|null;pickingLocation:boolean;onPickLocation:(latitude:number,longitude:number)=>void;onCancelPick:()=>void;quiet:boolean;skyCentre:number;onSkyInteraction:()=>void;onCentreSky:()=>void;panelsOpen:boolean;reveal:Reveal|null;onInteraction:()=>void;opacity:number;cameraZoom:number;following:boolean;cameraReset:number;onReset:()=>void;progress:number; time:number; catalogue:Catalogue|null; orbit:Orbit|null; showStars:boolean; showTrail:boolean; cohorts:Cohorts|null; frame:PopulationFrame|null; groups:GroupId[]; scale:'whole'|'near'|'navigation'; traced:Propagator|null; selectedId:string|null; onSelect:(id:string)=>void; onFailure:()=>void}
-export function SceneView({observer,heroId,hero,pass,pickingLocation,onPickLocation,onCancelPick,quiet,skyCentre,onSkyInteraction,onCentreSky,panelsOpen,reveal,onInteraction,opacity,progress,time,catalogue,orbit,showStars,showTrail,cohorts,frame,groups,scale,traced,selectedId,onSelect,onFailure,following,cameraReset,cameraZoom,onReset}:Props) {
-  const host=useRef<HTMLDivElement>(null),values=useRef({observer,heroId,hero,pass,pickingLocation,quiet,skyCentre,panelsOpen,reveal,progress,time,showStars,showTrail,selectedId,frame,groups,scale,traced,following,cameraReset,cameraZoom}),redraw=useRef<(()=>void)|null>(null)
+interface Props {observer:ObserverLocation;heroId:string;hero:Propagator|null;pass:StationPass|null;pickingLocation:boolean;onPickLocation:(latitude:number,longitude:number)=>void;onCancelPick:()=>void;quiet:boolean;skyCentre:number;onSkyInteraction:()=>void;onCentreSky:()=>void;panelsOpen:boolean;reveal:Reveal|null;crowd:Crowd|null;crowdElapsed:number|null;onInteraction:()=>void;opacity:number;cameraZoom:number;following:boolean;cameraReset:number;onReset:()=>void;progress:number; time:number; catalogue:Catalogue|null; orbit:Orbit|null; showStars:boolean; showTrail:boolean; cohorts:Cohorts|null; frame:PopulationFrame|null; groups:GroupId[]; scale:'whole'|'near'|'navigation'; traced:Propagator|null; selectedId:string|null; onSelect:(id:string)=>void; onFailure:()=>void}
+export function SceneView({observer,heroId,hero,pass,pickingLocation,onPickLocation,onCancelPick,quiet,skyCentre,onSkyInteraction,onCentreSky,panelsOpen,reveal,crowd,crowdElapsed,onInteraction,opacity,progress,time,catalogue,orbit,showStars,showTrail,cohorts,frame,groups,scale,traced,selectedId,onSelect,onFailure,following,cameraReset,cameraZoom,onReset}:Props) {
+  const host=useRef<HTMLDivElement>(null),values=useRef({observer,heroId,hero,pass,pickingLocation,quiet,skyCentre,panelsOpen,reveal,crowd,crowdElapsed,progress,time,showStars,showTrail,selectedId,frame,groups,scale,traced,following,cameraReset,cameraZoom}),redraw=useRef<(()=>void)|null>(null)
   const navigation=useRef<{observerKey:string;interrupted:boolean;authored:boolean;surface:SkyView|null;centre:number;orbit:OrbitalView|null;follow:OrbitalView|null;followId:string|null;start:CameraPose|null;last:CameraPose|null;reset:number;scale:string;zoom:number}>({observerKey:observerKey(observer),interrupted:false,authored:false,surface:null,centre:skyCentre,orbit:null,follow:null,followId:null,start:null,last:null,reset:cameraReset,scale,zoom:cameraZoom})
   const pickHandler=useRef(onPickLocation);pickHandler.current=onPickLocation
   const cancelPickHandler=useRef(onCancelPick);cancelPickHandler.current=onCancelPick
@@ -26,7 +28,7 @@ export function SceneView({observer,heroId,hero,pass,pickingLocation,onPickLocat
   const skyHandler=useRef(onSkyInteraction);skyHandler.current=onSkyInteraction
   const centreHandler=useRef(onCentreSky);centreHandler.current=onCentreSky
   const interactionHandler=useRef(onInteraction);interactionHandler.current=onInteraction
-  useEffect(()=>{values.current={observer,heroId,hero,pass,pickingLocation,quiet,skyCentre,panelsOpen,reveal,progress,time,showStars,showTrail,selectedId,frame,groups,scale,traced,following,cameraReset,cameraZoom};redraw.current?.()},[observer,heroId,hero,pass,pickingLocation,quiet,skyCentre,panelsOpen,reveal,progress,time,showStars,showTrail,selectedId,frame,groups,scale,traced,following,cameraReset,cameraZoom])
+  useEffect(()=>{values.current={observer,heroId,hero,pass,pickingLocation,quiet,skyCentre,panelsOpen,reveal,crowd,crowdElapsed,progress,time,showStars,showTrail,selectedId,frame,groups,scale,traced,following,cameraReset,cameraZoom};redraw.current?.()},[observer,heroId,hero,pass,pickingLocation,quiet,skyCentre,panelsOpen,reveal,crowd,crowdElapsed,progress,time,showStars,showTrail,selectedId,frame,groups,scale,traced,following,cameraReset,cameraZoom])
   useEffect(()=>{
     const element=host.current;if(!element)return
     let renderer:WebGLRenderer
@@ -45,23 +47,10 @@ export function SceneView({observer,heroId,hero,pass,pickingLocation,onPickLocat
     for(let lon=-180;lon<180;lon+=30)for(let lat=-90;lat<90;lat+=2)vertices.push(...earthSurface(lat,lon).addScaledVector(observerNormal(lat,lon),.0000005).toArray(),...earthSurface(lat+2,lon).addScaledVector(observerNormal(lat+2,lon),.0000005).toArray())
     const gridGeometry=new BufferGeometry();gridGeometry.setAttribute('position',new Float32BufferAttribute(vertices,3))
     const gridMaterial=new LineBasicMaterial({color:'#375c70',transparent:true,opacity:.42});globeScene.add(new LineSegments(gridGeometry,gridMaterial))
-    const directions=(catalogue?.stars??[]).map(catalogueDirection),starGeometry=new BufferGeometry()
-    starGeometry.setAttribute('position',new Float32BufferAttribute(directions.flatMap(x=>x.toArray()),3))
-    starGeometry.setAttribute('tint',new Float32BufferAttribute((catalogue?.stars??[]).flatMap(x=>starColour(x.bv)),3))
-    starGeometry.setAttribute('magnitude',new Float32BufferAttribute((catalogue?.stars??[]).map(x=>x.mag),1))
-    starGeometry.setAttribute('starIndex',new Float32BufferAttribute(directions.map((_,i)=>i),1))
     const up=observerNormal(OBSERVER.latitude,OBSERVER.longitude)
-    const groundGeometry=new PlaneGeometry(2,2)
-    const groundMaterial=new ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{origin:{value:new Vector3()},cameraWorld:{value:camera.matrixWorld.clone()},inverseProjection:{value:camera.projectionMatrixInverse.clone()},up:{value:up},amount:{value:0}},vertexShader:`varying vec2 screen;void main(){screen=position.xy;gl_Position=vec4(position.xy,0.0,1.0);}`,fragmentShader:`precision highp float;varying vec2 screen;uniform vec3 origin;uniform mat4 cameraWorld;uniform mat4 inverseProjection;uniform vec3 up;uniform float amount;
-      void main(){vec3 ray=normalize(mat3(cameraWorld)*(inverseProjection*vec4(screen,1.0,1.0)).xyz);vec3 o=origin*vec3(1.0,${1/ (1-1/298.257223563)},1.0);vec3 d=ray*vec3(1.0,${1/ (1-1/298.257223563)},1.0);float a=dot(d,d),b=dot(o,d),c=dot(o,o)-1.0;float disc=b*b-a*c;bool ground=b<0.0&&disc>=0.0&&(-b-sqrt(max(0.0,disc)))/a>0.0;float limb=(b/sqrt(a)+sqrt(max(c,0.0)))/length(o);float band=exp(-abs(limb)*70.0);vec3 colour=ground?vec3(0.018,0.035,0.041)+band*vec3(0.03,0.055,0.065):vec3(0.13,0.25,0.31);gl_FragColor=vec4(colour,amount*(ground?1.0:band*0.5));}`})
-    const groundQuad=new Mesh(groundGeometry,groundMaterial);groundQuad.frustumCulled=false;groundScene.add(groundQuad)
-    const skyline=skylineView()
-    const starMaterial=new ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{pixelRatio:{value:renderer.getPixelRatio()},selected:{value:-1},ground:{value:0},solarOpacity:{value:1},compact:{value:0},up:{value:up}},vertexShader:`attribute vec3 tint; attribute float magnitude; attribute float starIndex;
-      uniform float pixelRatio; uniform float selected; uniform float ground; uniform float solarOpacity; uniform float compact; uniform vec3 up;
-      varying vec3 colour; varying float opacity;
-      void main(){float chosen=1.0-step(0.1,abs(starIndex-selected));colour=mix(tint,vec3(1.0,0.77,0.42),chosen);float intensity=mix(clamp(0.52+(6.0-magnitude)*0.08,0.52,1.0),clamp(0.68+(6.0-magnitude)*0.075,0.68,1.0),compact);float diameter=mix(clamp(2.0+(6.0-magnitude)*0.42,2.0,5.0),clamp(2.15+(6.0-magnitude)*0.5,2.15,5.8),compact);opacity=intensity*solarOpacity;gl_PointSize=(diameter+chosen*5.0)*pixelRatio;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);if(ground>0.5&&dot((modelMatrix*vec4(position,1.0)).xyz,up)<=0.0)gl_Position=vec4(2.0,2.0,2.0,1.0);}`,
-      fragmentShader:`uniform float compact;varying vec3 colour; varying float opacity;void main(){vec2 p=gl_PointCoord-0.5;float r=length(p);if(r>0.5)discard;float soft=exp(-10.0*dot(p,p))*(1.0-smoothstep(0.3,0.5,r));float core=exp(-6.0*dot(p,p))*(1.0-smoothstep(0.35,0.5,r));float light=mix(soft,core,compact);gl_FragColor=vec4(colour,opacity*light);}`})
-    const stars=new Points(starGeometry,starMaterial);stars.frustumCulled=false;stars.matrixAutoUpdate=false;sky.add(stars)
+    const {groundQuad,groundGeometry,groundMaterial}=groundLayer(up);groundScene.add(groundQuad)
+    const skyline=skylineView(),crowdLayer=crowdView(renderer.getPixelRatio())
+    const {stars,directions,starGeometry,starMaterial}=starField(catalogue,renderer.getPixelRatio(),up);sky.add(stars)
     const issGeometry=new BufferGeometry();issGeometry.setAttribute('position',new Float32BufferAttribute([0,0,0],3))
     const issMaterial=new ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,uniforms:{size:{value:10*renderer.getPixelRatio()},selected:{value:0},attention:{value:1}},vertexShader:`uniform float size;void main(){gl_PointSize=size;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`uniform float selected;uniform float attention;void main(){vec2 p=abs(gl_PointCoord-0.5);if(p.x+p.y>0.48)discard;gl_FragColor=vec4(mix(vec3(0.35,0.88,1.0),vec3(1.0,0.77,0.42),selected),attention);}`})
     const iss=new Points(issGeometry,issMaterial);iss.frustumCulled=false;scene.add(iss)
@@ -115,7 +104,7 @@ export function SceneView({observer,heroId,hero,pass,pickingLocation,onPickLocat
       let pose:CameraPose
       if(value.progress===0){
         nav.start=null;nav.surface=null
-        if(value.reveal&&!nav.interrupted){nav.authored=true;pose=openingCamera(value.reveal.elapsed,camera.aspect,heroPosition?.world??null)}else if(value.following&&followed){
+        if(value.crowdElapsed!==null){nav.authored=true;nav.interrupted=false;pose=crowdCamera(value.crowdElapsed,camera.aspect)}else if(value.reveal&&!nav.interrupted){nav.authored=true;pose=openingCamera(value.reveal.elapsed,camera.aspect,heroPosition?.world??null)}else if(value.following&&followed){
           if(nav.followId!==selectedBodyId||!nav.follow){nav.follow={yaw:0,pitch:0,distance:2.5};nav.followId=selectedBodyId??null}
           if(zoomDelta)nav.follow.distance=Math.max(.15,Math.min(60,nav.follow.distance*Math.exp(-zoomDelta*.2)))
           pose=orbitalCamera(nav.follow,followed,true)
@@ -135,7 +124,7 @@ export function SceneView({observer,heroId,hero,pass,pickingLocation,onPickLocat
       skyCamera.quaternion.copy(pose.rotation);skyCamera.updateProjectionMatrix();skyCamera.updateMatrixWorld();stars.matrix.copy(rotation);stars.matrixWorldNeedsUpdate=true
       stars.visible=value.showStars;starMaterial.uniforms.ground.value=value.progress>=ARRIVAL?1:0;starMaterial.uniforms.selected.value=catalogue?.stars.findIndex(x=>x.id===value.selectedId)??-1
       const sun=sunAt(value.time),sunDirection=sun.clone().normalize();light.position.copy(sunDirection.clone().multiplyScalar(5));const sunHeight=Math.asin(sunDirection.dot(up))*180/Math.PI,opacity=value.progress>=ARRIVAL?twilightOpacity(sunHeight):1;renderer.domElement.dataset.skyline=skyline.update(value.observer,camera,camera.matrixWorld,smoothBetween(.56,ARRIVAL,value.progress),1-smoothBetween(-10,-2,sunHeight));starMaterial.uniforms.solarOpacity.value=opacity;renderer.domElement.dataset.surfaceStarOpacity=opacity.toFixed(3)
-      satelliteWorld=null
+      satelliteWorld=null;renderer.domElement.dataset.crowd=String(crowdLayer.update(value.crowdElapsed===null?null:value.crowd,value.crowdElapsed??0,sun))
       const enabledHero=value.groups.includes('stations')
       iss.visible=Boolean(position)&&issEnabled&&(value.progress<ARRIVAL||position!.altitude>0);issMaterial.uniforms.selected.value=selectedBodyId==='25544'?(value.reveal?.weights.iss??1):0;const issEmphasis=moverEmphasis(['stations'],'25544',value.reveal,value.heroId);const issLight=position?illumination(position.world,sun):null;issMaterial.uniforms.attention.value=(.18+.82*issEmphasis)*(issLight?illuminationWeight(issLight.transition):1);issMaterial.uniforms.size.value=(10+4*(value.reveal?.weights.iss??0))*renderer.getPixelRatio();trailMaterial.opacity=.8*(.18+.82*issEmphasis)
       if(position){const attribute=issGeometry.getAttribute('position');attribute.setXYZ(0,...position.world.toArray());attribute.needsUpdate=true}
@@ -184,7 +173,7 @@ export function SceneView({observer,heroId,hero,pass,pickingLocation,onPickLocat
       tails.visible=tailData.visible.length>0
       for(const [name,array] of [['position',tailData.positions],['tint',tailData.colours],['fade',tailData.alphas.map(alpha=>alpha*guideOpacity)]] as const){const attribute=tailsGeometry.getAttribute(name);(attribute.array as Float32Array).set(array);attribute.needsUpdate=true}tailsGeometry.setDrawRange(0,tailData.positions.length/3)
       renderer.domElement.dataset.surfaceTrails=JSON.stringify(tailData.visible);renderer.domElement.dataset.surfaceTrailTime=String(packet?.time??'')
-      renderer.clear();renderer.render(sky,skyCamera);renderer.render(globeScene,camera);renderer.render(groundScene,skyCamera);renderer.render(scene,camera);renderer.render(skyline.scene,skyCamera)
+      renderer.clear();renderer.render(sky,skyCamera);renderer.render(globeScene,camera);renderer.render(groundScene,skyCamera);renderer.render(scene,camera);if(value.crowdElapsed!==null)renderer.render(crowdLayer.scene,camera);renderer.render(skyline.scene,skyCamera)
     }
     const resize=()=>{const {width,height}=element.getBoundingClientRect();renderer.setSize(width,height,false);camera.aspect=skyCamera.aspect=width/Math.max(1,height);const compact=Math.min(width,height)<=650;starMaterial.uniforms.compact.value=compact?1:0;renderer.domElement.dataset.starDisplay=compact?'compact':'standard';renderer.domElement.dataset.starDiameter=compact?'2.15–5.8':'2.0–5.0';draw()}
     const pick=(event:{clientX:number;clientY:number})=>{
@@ -217,7 +206,7 @@ export function SceneView({observer,heroId,hero,pass,pickingLocation,onPickLocat
     const lost=(event:Event)=>{event.preventDefault();onFailure()};canvas.addEventListener('webglcontextlost',lost);canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',upPointer);canvas.addEventListener('pointercancel',cancel);canvas.addEventListener('lostpointercapture',cancel);canvas.addEventListener('wheel',wheel,{passive:false});canvas.addEventListener('keydown',keyboard)
     const scroll=()=>{if(values.current.progress>ARRIVAL)draw()};window.addEventListener('scroll',scroll,{passive:true})
     const observer=new ResizeObserver(resize);observer.observe(element);redraw.current=draw;resize()
-    return()=>{observer.disconnect();window.removeEventListener('scroll',scroll);redraw.current=null;renderer.domElement.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',upPointer);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('lostpointercapture',cancel);canvas.removeEventListener('wheel',wheel);canvas.removeEventListener('keydown',keyboard);for(const resource of [geometry,material,gridGeometry,gridMaterial,starGeometry,starMaterial,issGeometry,issMaterial,glintGeometry,glintMaterial,trailGeometry,trailMaterial,tailsGeometry,tailsMaterial,populationGeometry,populationMaterial,groundGeometry,groundMaterial])resource.dispose();skyline.dispose();texture?.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();marker.remove();orientation.remove()}
+    return()=>{observer.disconnect();window.removeEventListener('scroll',scroll);redraw.current=null;renderer.domElement.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',upPointer);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('lostpointercapture',cancel);canvas.removeEventListener('wheel',wheel);canvas.removeEventListener('keydown',keyboard);for(const resource of [geometry,material,gridGeometry,gridMaterial,starGeometry,starMaterial,issGeometry,issMaterial,glintGeometry,glintMaterial,trailGeometry,trailMaterial,tailsGeometry,tailsMaterial,populationGeometry,populationMaterial,groundGeometry,groundMaterial])resource.dispose();skyline.dispose();crowdLayer.dispose();texture?.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();marker.remove();orientation.remove()}
   },[onFailure,onSelect,catalogue,orbit,cohorts])
   return <div inert={quiet} ref={host} className="scene" style={{opacity}} role="region" aria-label={`Earth-fixed view of Earth, ${catalogue?.stars.length??0} HYG stars and ${cohorts?.movers.length??(orbit?1:0)} retained orbital movers.`}/>
 }

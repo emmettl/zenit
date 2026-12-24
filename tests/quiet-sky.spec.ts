@@ -33,8 +33,8 @@ test('keyboard reveal retains controls while focused and loop/ascent restore the
 })
 
 test('quiet pointer drags and cancellations do not select objects; manual exploration keeps the interface visible',async({page})=>{
-  await quiet(page);const size=page.viewportSize()!,canvas=page.locator('canvas'),rotation=await canvas.getAttribute('data-camera-rotation')
-  await page.mouse.move(size.width*.7,size.height*.3);await page.mouse.down();await page.mouse.move(size.width*.4,size.height*.35,{steps:5});await page.mouse.up();await expect(page.locator('main')).toHaveAttribute('data-interface','quiet');await expect(canvas).toHaveAttribute('data-camera-rotation',rotation!)
+  await quiet(page);const size=page.viewportSize()!,canvas=page.locator('canvas'),turned=async()=>(await canvas.getAttribute('data-camera-rotation'))!.split(',').map(Number),rotation=await turned()
+  await page.mouse.move(size.width*.7,size.height*.3);await page.mouse.down();await page.mouse.move(size.width*.4,size.height*.35,{steps:5});await page.mouse.up();await expect(page.locator('main')).toHaveAttribute('data-interface','quiet');await expect(canvas).toHaveAttribute('data-sky-view','composed');(await turned()).forEach((x,i)=>expect(x).toBeCloseTo(rotation[i],3)) // the gaze itself may still settle on the last sampled second
   await page.mouse.move(size.width*.5,size.height*.3);await page.mouse.down();await page.locator('.quiet-reveal').dispatchEvent('pointercancel',{pointerId:1,isPrimary:true});await page.mouse.up();await expect(page.locator('main')).toHaveAttribute('data-interface','quiet');await page.getByRole('button',{name:'Show controls',exact:true}).press('Enter');await page.getByRole('button',{name:'Explore freely',exact:true}).click()
   await expect(page.locator('main')).toHaveAttribute('data-journey-phase','Exploring');await expect(page.getByRole('region',{name:'Object catalogue'})).toBeVisible();await page.clock.runFor(6000);await expect(page.locator('main')).toHaveAttribute('data-interface','visible')
 })

@@ -131,7 +131,7 @@ h1 { font-size: clamp(44px,5vw,64px); margin-top: 18px; }
 @media (max-width:650px) { .cinematic header { padding:20px; } .cinematic .composition { left:20px; } .cinematic .cinematic-object { flex-direction:column; gap:2px; } .cinematic .cinematic-object span { text-align:left; } .cinematic .controls { bottom:12px; padding:10px 12px; } }
 
 .introduction{position:fixed;z-index:1;top:172px;left:26px;width:min(345px,calc(100% - 52px));padding:0;color:#a5d2e6;pointer-events:none}
-.introduction-gnss{color:#b8b5ff}.introduction-geo{color:#ed9c63}.introduction-iss{color:#debd8a}
+.introduction-gnss{color:#b8b5ff}.introduction-geo{color:#ed9c63}.introduction-iss{color:#debd8a}.introduction-crowd{color:#dbe9f2}
 .introduction-step{display:flex;align-items:center;gap:8px;font:10px 'DM Mono',monospace;letter-spacing:.08em;margin:0 0 12px}
 .introduction-light{width:5px;height:5px;transform:rotate(45deg);background:currentColor}
 .introduction-reading{display:flex;flex-direction:column;gap:5px;font:12px/1.6 'DM Mono',monospace;color:#9bb0bd;margin:0}
@@ -209,6 +209,8 @@ main:not(.cinematic) .horizon-compass{top:52px;right:36px}
 /* Exploration shares the scene and dated clock, with its own way into the world. */
 .mode-navigation{position:absolute;z-index:3;top:22px;right:26px;display:flex;gap:4px;padding:3px;border:1px solid #263a47;border-radius:5px;background:#07121be8}
 .mode-navigation button{min-height:44px;min-width:74px;background:transparent;border-color:transparent;font:11px 'DM Mono',monospace}
+.mode-navigation a{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:74px;padding:8px 12px;font:11px 'DM Mono',monospace;color:#f2d6a3;text-decoration:none}
+.introduction-link{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;pointer-events:auto;font-size:13px;color:#f2d6a3}
 .mode-navigation button[aria-pressed=true]{background:#18313d;border-color:#476575;color:#e4edf3}
 .edition-state{display:none}
 .quiet-sky .mode-navigation{opacity:0;visibility:hidden;pointer-events:none}
@@ -256,7 +258,7 @@ main:not(.cinematic) .horizon-compass{top:52px;right:36px}
   .exploring:not(.cinematic) .composition{display:none}
 }
 @media(min-width:651px) and (max-height:500px){
-  .mode-navigation{top:8px;right:18px}.mode-navigation button{padding:4px 9px}
+  .mode-navigation{top:8px;right:18px}.mode-navigation button,.mode-navigation a{padding:4px 9px;min-width:64px}
   .exploring.cinematic .composition{top:68px}
 }
 @media(prefers-reduced-motion:reduce){.mode-navigation,.explorer{scroll-behavior:auto}}
