@@ -50,7 +50,10 @@ assert.ok(data.rows.every(x=>x[1]>0&&x[10]<=6&&Number.isFinite(x[8])&&Number.isF
 assert.deepEqual((await readdir('dist/data')).sort(),['orbital','stellar','zenit-manifest.json'])
 assert.deepEqual((await readdir('dist/data/stellar')).sort(),['NOTICE.txt',file.split('/')[1]].sort())
 assert.match(await readFile('dist/data/stellar/NOTICE.txt','utf8'),/David Nash.*Astronomy Nexus/)
-assert.equal((await readdir('dist/licences')).length,11)
+assert.equal((await readdir('dist/licences')).length,12)
+const skylineAudit=JSON.parse(await readFile('docs/evidence/skylines-2026-12-24.json','utf8'))
+assert.equal(createHash('sha256').update(await readFile('src/skylines.json')).digest('hex'),skylineAudit.compiled.sha256)
+assert.match(await readFile('dist/licences/skylines.txt','utf8'),/OpenStreetMap contributors, Overture Maps Foundation/)
 const stellarBytes=gzipSync(bytes).length
 assert.ok(stellarBytes<=500_000,`Stellar payload exceeds 500 KB gzip: ${stellarBytes}`)
 const largeConstellationIndex=JSON.parse(await readFile('src/large-constellation-releases.json','utf8')),lazyConstellationPaths=new Set(Object.values(largeConstellationIndex).map(x=>'dist/'+x.file.slice(2)))

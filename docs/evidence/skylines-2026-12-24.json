@@ -1,0 +1,120 @@
+{
+  "kind": "skyline-profiles",
+  "acquired": "2026-12-24",
+  "sources": [
+    {
+      "name": "Overture Maps buildings and building parts",
+      "release": "2026-12-16.0",
+      "url": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=buildings/",
+      "licence": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors, Overture Maps Foundation"
+    },
+    {
+      "name": "Terrain Tiles on AWS (terrarium)",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium",
+      "attribution": "See public/licences/skylines.txt"
+    }
+  ],
+  "method": {
+    "bins": 3600,
+    "stepDegrees": 0.02,
+    "eyeMetres": 2.0,
+    "nearTerrainMetres": 1500,
+    "nearBuildingMetres": 250,
+    "farBuildingMetres": 9000,
+    "storeyMetres": 3.3,
+    "curvatureFactor": 0.87
+  },
+  "authored": {
+    "harbourBridge": {
+      "south": [
+        -33.8542,
+        151.20935
+      ],
+      "north": [
+        -33.85035,
+        151.21205
+      ],
+      "crown": 134,
+      "spring": 59,
+      "pylon": 89,
+      "deck": [
+        52,
+        59
+      ],
+      "depth": [
+        57,
+        18
+      ]
+    },
+    "note": "The bridge outline, window lights and horizon glow are drawn, not measured."
+  },
+  "places": {
+    "sydney": {
+      "viewpoint": "Circular Quay",
+      "latitude": -33.8595,
+      "longitude": 151.2115,
+      "eyeMetres": 9.2,
+      "buildings": 7128,
+      "heightsFromStoreys": 6031,
+      "highestTerrainDegrees": 3.21,
+      "highestTerrainBearing": 206.7,
+      "highestBuildingDegrees": 38.89,
+      "highestBuildingBearing": 216.5
+    },
+    "zurich": {
+      "viewpoint": "Quaibrücke",
+      "latitude": 47.3664,
+      "longitude": 8.5428,
+      "eyeMetres": 402.0,
+      "buildings": 11844,
+      "heightsFromStoreys": 6955,
+      "highestTerrainDegrees": 6.07,
+      "highestTerrainBearing": 246.7,
+      "highestBuildingDegrees": 13.37,
+      "highestBuildingBearing": 344.9
+    },
+    "toronto": {
+      "viewpoint": "Riverdale Park",
+      "latitude": 43.669,
+      "longitude": -79.3555,
+      "eyeMetres": 87.0,
+      "buildings": 13141,
+      "heightsFromStoreys": 5470,
+      "highestTerrainDegrees": 1.4,
+      "highestTerrainBearing": 324.3,
+      "highestBuildingDegrees": 10.55,
+      "highestBuildingBearing": 180.8
+    },
+    "singapore": {
+      "viewpoint": "Merlion Park",
+      "latitude": 1.2868,
+      "longitude": 103.8547,
+      "eyeMetres": 3.8,
+      "buildings": 11365,
+      "heightsFromStoreys": 8428,
+      "highestTerrainDegrees": 2.51,
+      "highestTerrainBearing": 266.7,
+      "highestBuildingDegrees": 37.15,
+      "highestBuildingBearing": 247.2
+    },
+    "cape-town": {
+      "viewpoint": "V&A Waterfront",
+      "latitude": -33.904,
+      "longitude": 18.4205,
+      "eyeMetres": 12.5,
+      "buildings": 1366,
+      "heightsFromStoreys": 894,
+      "highestTerrainDegrees": 9.66,
+      "highestTerrainBearing": 193.5,
+      "highestBuildingDegrees": 5.52,
+      "highestBuildingBearing": 173.5
+    }
+  },
+  "compiled": {
+    "file": "src/skylines.json",
+    "bytes": 124185,
+    "sha256": "4b029e7c1e3fb55dc8b8a22e3afa4437b6de45e453caa2412005b8999bc05880"
+  },
+  "limits": "Trees, bridges other than the Harbour Bridge, masts and buildings without a height or storey count are missing. The profile is seen from the named viewpoint, up to 7 km from the coordinate used for the satellite geometry."
+}

@@ -1,0 +1,17 @@
+Skyline profiles for Sydney, Zurich, Toronto, Singapore and Cape Town.
+
+Buildings: Overture Maps Foundation, buildings theme, release 2026-12-16.0.
+© OpenStreetMap contributors, Overture Maps Foundation, and the contributors listed at https://docs.overturemaps.org/attribution/
+The compiled profiles in the application are a derived database, available under the Open Database Licence 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+
+Terrain: Terrain Tiles on AWS (Mapzen, Tilezen), https://registry.opendata.aws/terrain-tiles/
+* Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017;
+* Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich;
+* Canada terrain data contains information licensed under the Open Government Licence – Canada;
+* Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers;
+* Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration;
+* United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+
+What was done: for 3,600 directions from one public viewpoint in each city, the highest angle of the terrain and of the buildings above the horizontal. No source outline, name or identity is included.
+Drawn rather than measured: the Sydney Harbour Bridge outline (from its published dimensions), window lights and the glow above the horizon.
+Method and limits: docs/evidence/skylines-2026-12-24.json and scripts/compile-skylines.py in the source repository.
