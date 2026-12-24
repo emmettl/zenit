@@ -18,7 +18,7 @@ test('surface autoplay fades the interface after landing; one native tap reveals
   await expect(page.locator('.cinematic-object')).toContainText('NORAD 25544');await expect(page.getByRole('region',{name:'Object catalogue'})).toBeHidden();await expect(page.getByRole('button',{name:'Explore freely',exact:true})).toBeVisible()
   await page.clock.runFor(4500);await expect(main).toHaveAttribute('data-interface','quiet')
   await page.getByRole('button',{name:'Pause study',exact:true}).click();await expect(main).toHaveAttribute('data-interface','visible');await expect(page.getByRole('button',{name:'Play study',exact:true})).toBeFocused()
-  const held=await main.getAttribute('data-journey-elapsed');await page.clock.runFor(100);await expect(canvas).toHaveAttribute('data-study-time',String(Date.parse('2026-10-07T17:57:19Z')+(Number(held)-28000)*10));const paused=await canvas.getAttribute('data-study-time');await page.clock.runFor(2000);await expect(main).toHaveAttribute('data-journey-elapsed',held!);await expect(canvas).toHaveAttribute('data-study-time',paused!)
+  const held=await main.getAttribute('data-journey-elapsed');await page.clock.runFor(100);await expect(canvas).toHaveAttribute('data-study-time',String(Date.parse('2026-10-07T17:58:35Z')+(Number(held)-28000)*10));const paused=await canvas.getAttribute('data-study-time');await page.clock.runFor(2000);await expect(main).toHaveAttribute('data-journey-elapsed',held!);await expect(canvas).toHaveAttribute('data-study-time',paused!)
 })
 
 test('keyboard reveal retains controls while focused and loop/ascent restore the authored interface',async({page})=>{
@@ -29,12 +29,12 @@ test('keyboard reveal retains controls while focused and loop/ascent restore the
   await page.keyboard.press('Escape');await expect(page.locator('main')).toHaveAttribute('data-interface','visible');await expect(page.getByRole('button',{name:'Pause study',exact:true})).toBeFocused()
   await page.locator('canvas').focus();await page.clock.runFor(4500);await expect(page.locator('main')).toHaveAttribute('data-interface','quiet')
   await advance(page,49500);await expect(page.locator('main')).toHaveAttribute('data-interface','visible');await expect(page.locator('main')).toHaveAttribute('data-journey-phase','Returning to orbit')
-  await advance(page,61500);await expect(page.locator('main')).toHaveAttribute('data-interface','visible');await expect(page.locator('main')).toHaveAttribute('data-journey-phase','Orbital shells')
+  await advance(page,70500);await expect(page.locator('main')).toHaveAttribute('data-interface','visible');await expect(page.locator('main')).toHaveAttribute('data-journey-phase','Orbital shells')
 })
 
 test('quiet pointer drags and cancellations do not select objects; manual exploration keeps the interface visible',async({page})=>{
-  await quiet(page);const size=page.viewportSize()!,canvas=page.locator('canvas'),rotation=await canvas.getAttribute('data-camera-rotation')
-  await page.mouse.move(size.width*.7,size.height*.3);await page.mouse.down();await page.mouse.move(size.width*.4,size.height*.35,{steps:5});await page.mouse.up();await expect(page.locator('main')).toHaveAttribute('data-interface','quiet');await expect(canvas).toHaveAttribute('data-camera-rotation',rotation!)
+  await quiet(page);const size=page.viewportSize()!,canvas=page.locator('canvas'),turned=async()=>(await canvas.getAttribute('data-camera-rotation'))!.split(',').map(Number),rotation=await turned()
+  await page.mouse.move(size.width*.7,size.height*.3);await page.mouse.down();await page.mouse.move(size.width*.4,size.height*.35,{steps:5});await page.mouse.up();await expect(page.locator('main')).toHaveAttribute('data-interface','quiet');await expect(canvas).toHaveAttribute('data-sky-view','composed');(await turned()).forEach((x,i)=>expect(x).toBeCloseTo(rotation[i],3)) // the gaze itself may still settle on the last sampled second
   await page.mouse.move(size.width*.5,size.height*.3);await page.mouse.down();await page.locator('.quiet-reveal').dispatchEvent('pointercancel',{pointerId:1,isPrimary:true});await page.mouse.up();await expect(page.locator('main')).toHaveAttribute('data-interface','quiet');await page.getByRole('button',{name:'Show controls',exact:true}).press('Enter');await page.getByRole('button',{name:'Explore freely',exact:true}).click()
   await expect(page.locator('main')).toHaveAttribute('data-journey-phase','Exploring');await expect(page.getByRole('region',{name:'Object catalogue'})).toBeVisible();await page.clock.runFor(6000);await expect(page.locator('main')).toHaveAttribute('data-interface','visible')
 })

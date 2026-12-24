@@ -15,7 +15,7 @@ test('family reveals keep all identities, coherent caption dates and a continuou
     expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(page.viewportSize()!.width);expect(box.y+box.height).toBeLessThan(controls.y)
     if(focus==='geo'){await page.evaluate(()=>document.fonts.ready);const path=testInfo.outputPath('geosynchronous-introduction.png');await page.screenshot({path});await testInfo.attach('geosynchronous-introduction',{path,contentType:'image/png'})}
   }
-  await goTo(page,14000);await expect(caption).toContainText('NORAD 25544');await expect(page.getByTestId('study-time')).toHaveText('2026-10-07 17:57:19 UTC')
+  await goTo(page,14000);await expect(caption).toContainText('NORAD 25544');await expect(page.getByTestId('study-time')).toHaveText('2026-10-07 17:58:35 UTC')
   await expect(page.getByRole('button',{name:'Inspect ISS',exact:true})).toBeVisible();await expect(canvas).toHaveAttribute('data-iss-emphasis','1.000')
   await expect(page.locator('.cinematic-object')).toContainText('NORAD 25544')
   const position=await canvas.getAttribute('data-iss-position')

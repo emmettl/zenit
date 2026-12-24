@@ -50,7 +50,10 @@ assert.ok(data.rows.every(x=>x[1]>0&&x[10]<=6&&Number.isFinite(x[8])&&Number.isF
 assert.deepEqual((await readdir('dist/data')).sort(),['orbital','stellar','zenit-manifest.json'])
 assert.deepEqual((await readdir('dist/data/stellar')).sort(),['NOTICE.txt',file.split('/')[1]].sort())
 assert.match(await readFile('dist/data/stellar/NOTICE.txt','utf8'),/David Nash.*Astronomy Nexus/)
-assert.equal((await readdir('dist/licences')).length,11)
+assert.equal((await readdir('dist/licences')).length,12)
+const skylineAudit=JSON.parse(await readFile('docs/evidence/skylines-2026-12-24.json','utf8'))
+assert.equal(createHash('sha256').update(await readFile('src/skylines.json')).digest('hex'),skylineAudit.compiled.sha256)
+assert.match(await readFile('dist/licences/skylines.txt','utf8'),/OpenStreetMap contributors, Overture Maps Foundation/)
 const stellarBytes=gzipSync(bytes).length
 assert.ok(stellarBytes<=500_000,`Stellar payload exceeds 500 KB gzip: ${stellarBytes}`)
 const largeConstellationIndex=JSON.parse(await readFile('src/large-constellation-releases.json','utf8')),lazyConstellationPaths=new Set(Object.values(largeConstellationIndex).map(x=>'dist/'+x.file.slice(2)))
@@ -82,6 +85,8 @@ assert.deepEqual(cohorts.study,manifest.study)
 const studyIndex=JSON.parse(await readFile('src/study-windows.json','utf8')),allowedOrbital=new Set(['NOTICE.txt',orbitalFile.split('/')[1],cohortFile.split('/')[1],JSON.parse(await readFile('src/debris-release.json','utf8')).file.split('/').at(-1),JSON.parse(await readFile('src/constellation-release.json','utf8')).file.split('/').at(-1),...Object.values(largeConstellationIndex).map(x=>x.file.split('/').at(-1))])
 assert.equal(studyIndex.schemaVersion,1);assert.equal(studyIndex.windows.length,3);assert.equal(studyIndex.observers.length,5)
 const nightPlaces=new Set()
+const crowdIndex=JSON.parse(await readFile('src/crowd-release.json','utf8')),crowdBytes=await readFile('dist/'+crowdIndex.file.slice(2)),crowd=JSON.parse(crowdBytes)
+assert.match(crowdIndex.file,/^\.\/data\/orbital\/crowd-[a-f0-9]{12}\.json$/);assert.equal(createHash('sha256').update(crowdBytes).digest('hex'),crowdIndex.sha256);assert.equal(crowdIndex.sourceSha256,largeConstellationIndex.starlink.sha256);assert.equal(crowd.release,crowdIndex.sourceSha256);assert.equal(crowd.count,crowdIndex.records);assert.equal(crowd.rights,'basic-ssa-citation');assert.ok(crowdIndex.maximumInterpolationErrorKm<=40);allowedOrbital.add(crowdIndex.file.split('/').at(-1))
 for(const window of studyIndex.windows){
  const path=window.manifest.replace('./',''),body=await readFile('dist/'+path);assert.equal(createHash('sha256').update(body).digest('hex'),window.manifestSha256);const m=JSON.parse(body)
  assert.deepEqual(m.study,window.study);assert.deepEqual(m.evidence.stellar,manifest.evidence.stellar);assert.equal(Date.parse(m.study.endUtc)-Date.parse(m.study.startUtc),43200000)
@@ -166,3 +171,7 @@ for(const [id,index] of Object.entries(largeConstellationIndex)){
  assert.ok(r.featured.guideIds.length<=24);assert.equal(r.featured.epochUtc,r.study.startUtc);assert.deepEqual(r.featured,a.featured);assert.doesNotMatch(body.toString(),/work\/sources|responseHeaders|Set-Cookie/i)
 }
 console.log('Large constellations checked: complete eligible Starlink and Kuiper groups, separate on-demand budgets, independent all-identity references, source/rights hashes, no cap and bounded orientation diagrams.')
+
+for(const page of ['tonight','from-dusk']){const text=await readFile(`dist/${page}/index.html`,'utf8');assert.ok(text.includes(`href="https://zenit.motionstudies.app/${page}/"`));assert.doesNotMatch(text,/(?:src|href)="\/(?:assets|data)\//);assert.match(text,/USSPACECOM/);assert.match(text,/licences\/skylines\.txt/);assert.match(text,/href="\.\.\/"/)}
+for(const asset of await readdir('dist/assets'))if(asset.endsWith('.js'))assert.doesNotMatch(await readFile('dist/assets/'+asset,'utf8'),/celestrak\.org\/NORAD\/elements\/gp\.php/)
+console.log('Ground pages checked: canonical links, relative assets, source credits and no provider requests from visitors.')

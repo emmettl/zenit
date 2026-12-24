@@ -10,7 +10,7 @@ ZENIT now opens a three-family population: **635 retained independent movers**, 
 
 Visible, non-reduced-motion sessions open into the automatic **one-minute journey** at **600×**. Whole-orbit framing uses linear physical distances and pulls back enough for the outer population, adapting to portrait aspect ratio. Near-Earth framing uses the original close view. Station movers are cyan, navigation violet, geosynchronous amber; shared navigation/geosynchronous membership is mint. These are source groups rather than complete orbital-regime partitions.
 
-**Watch Sydney pass** seeks to 90 study seconds before culmination, pauses the study during descent, then starts 10× playback on arrival. Reduced motion jumps directly and stays paused. Clicking the culmination reading seeks to the peak without starting playback. Manual camera and clock controls remain available in exploration; hidden tabs pause both journey and clock. Free clock playback loops at the dated window boundaries.
+**Watch Sydney pass** seeks to the start of the watch (see [Passes you could see](#passes-you-could-see)), pauses the study during descent, then starts 10× playback on arrival. Reduced motion jumps directly and stays paused. Clicking the culmination reading seeks to the peak without starting playback. Manual camera and clock controls remain available in exploration; hidden tabs pause both journey and clock. Free clock playback loops at the dated window boundaries.
 
 The frozen twelve-hour window is **7 October 2026, 11:58:49–23:58:49 UTC**. The modelled pass rises at **17:53:22.867**, culminates at **17:58:49** at **44.9° elevation**, and sets at **18:04:12.677 UTC**. The Sun is about **17.9° below the horizon** at culmination. The original ISS elements give Zurich daytime passes; the added morning window supplies a Tiangong night sequence there. This is a replay from dated elements, not a live position service or an optical visibility prediction.
 
@@ -18,7 +18,7 @@ The frozen twelve-hour window is **7 October 2026, 11:58:49–23:58:49 UTC**. Th
 
 Open **Explore → Your sky** to choose a viewpoint, or **Inspect records** for the full place controls. Choose Sydney, Zurich, Toronto, Singapore or Cape Town. Changing place pauses at the displayed UTC and updates the WGS84 observer, local horizon, compass, stellar labels, solar fade and trails together; world positions remain fixed at that UTC.
 
-Each preset offers an actual complete station pass above 20°. **Play [place] journey** follows ISS (NORAD 25544) or Tiangong / Tianhe (48274), preserving the station identity through the opening, descent and sky hold. Daylight passes are labelled; where another window contains a night sequence, a single button selects it and plays that sequence. Zurich and Toronto use Tiangong in the 9 October morning window. The original Sydney ISS sequence remains the default.
+Each preset offers an actual complete station pass above 20°, chosen for the time it spends sunlit in a dark sky. **Play [place] journey** follows ISS (NORAD 25544) or Tiangong / Tianhe (48274), preserving the station identity through the opening, descent and sky hold. Passes in daylight or in Earth's shadow are labelled; where another window contains a sunlit sequence, a single button selects it and plays that sequence. Zurich and Toronto use Tiangong in the 9 October morning window. The original Sydney ISS sequence remains the default.
 
 **Choose your own point** accepts latitude, longitude and a declared height above WGS84, or lets you turn the globe and tap its surface. Dragging turns Earth without selecting; Escape or Cancel ends picking. Custom passes are calculated in a separate bounded worker from the retained ISS/Tianhe elements. A location without a complete >=20° pass is reported plainly. Custom heights range from 1 m to 10 km; no terrain, weather, geolocation or device-orientation service is used.
 
@@ -31,6 +31,14 @@ Each preset offers an actual complete station pass above 20°. **Play [place] jo
 All windows retain the same 5,070 HYG stars and per-object 24-hour element-offset limit. Date switches verify the indexed manifest and both payload hashes before replacing the pair; obsolete requests are aborted and an error retains the previous window. The [new release audit](docs/evidence/observer-window-releases-2026-10-09.json) records four bounded successful captures at 22:46 UTC on 8 October, source hashes, rules, exclusions and pass calculations. Raw captures remain private to the ignored work store. Reproduce with `node scripts/compile-observer-windows.mjs` after restoring those exact captures; CI and visitors never acquire sources.
 
 The additional numerical fixtures compare 75 observer/ISS/Tianhe cases with independent Python sgp4 and Astropy/PyERFA. PEF omits reference ITRS polar motion; the 50 m frame allowance is converted into an azimuth allowance near zenith. It does not measure orbital prediction accuracy. The original cohort details below describe the preserved 7 October release.
+
+## Passes you could see
+
+A station is only seen when sunlight reaches it, the sky below is dark and it is clear of the horizon. The pass search records the longest unbroken stretch that meets all three: the whole solar disc clear of a spherical Earth, the Sun at or below −6° at the observer, and the station at or above 10°, for at least 60 seconds. `recommendedPass` ranks those stretches first by how much of the 200-second watch they fill, then by height. A journey plays only from a pass with such a stretch. Where the open window has none, Journey switches to the window that does.
+
+The 20-second watch covers 200 study seconds. A station that leaves or enters Earth's shadow does so inside the watch, with 55 study seconds of darkness kept on that side; otherwise the watch is centred on the highest visible point. The default Sydney ISS leaves the shadow at 17:59:30 UTC, so its watch starts at 17:58:35. One line in the quiet sky says whether the station is dark or in sunlight, and a warm glint marks the sunlit station. The glint is an authored mark for sunlight, not a brightness prediction.
+
+During the watch the gaze rests on the middle of the pass and turns only as far as the frame needs to keep the station inside it. A narrow phone pans; a wide screen stays nearly still. `src/pass-watch.test.ts` checks every journey at phone, tablet and desktop shapes. `node scripts/compile-sequences.mjs` chooses the passes again from the published element sets, offline, without changing any payload or manifest.
 
 ## Cohort evidence and eligibility
 
@@ -60,11 +68,11 @@ The automatic **60-second journey** begins after the source loaders settle and t
 
 | Real time | Composition | Shared dated clock |
 | --- | --- | --- |
-| 0–12 s | Stations, navigation, geosynchronous families; four seconds each | 600×, from 15:57:19 to 17:57:19 UTC |
-| 12–16 s | Pick out ISS / ZARYA before descent | Held at 17:57:19 UTC |
-| 16–28 s | Twelve-second descent, horizon hold and upward reveal | Held at 17:57:19 UTC |
-| 28–48 s | Sky above Sydney, selected ISS and its model trail | 10×; culmination nine seconds into the sky hold |
-| 48–60 s | Reverse the camera path back to orbit | Held at 18:00:39 UTC |
+| 0–12 s | Stations, navigation, geosynchronous families; four seconds each | 600×, from 15:58:35 to 17:58:35 UTC |
+| 12–16 s | Pick out ISS / ZARYA before descent | Held at 17:58:35 UTC |
+| 16–28 s | Twelve-second descent, horizon hold and upward reveal | Held at 17:58:35 UTC |
+| 28–48 s | Sky above Sydney, selected ISS and its model trail | 10×; the ISS lights up between three and six seconds into the sky hold |
+| 48–60 s | Reverse the camera path back to orbit | Held at 18:01:55 UTC |
 
 The opening gently emphasises stations, navigation and geosynchronous members in turn, then labels the ISS as the station followed into Sydney. The camera frames each family at its own scale: close for stations, farther out for navigation, wide for geosynchronous members, then toward the displayed station before descent. Distance changes ease logarithmically with a fixed 43° lens; physical distances remain linear and portrait framing keeps the shells in view. Unemphasised objects remain present and shared memberships keep one glyph. This is an authored opacity/size treatment, not filtering or a satellite brightness prediction. Captions give median WGS84 model height from eligible independent movers in the displayed worker packet, and median mean orbital period from the retained mean-motion values. Heights are rounded to 10 km and periods to 0.1 h. Counts and medians may change with source age eligibility; docked attachments are excluded. The ISS beat holds the initial pass UTC for four seconds before the twelve-second descent, preserving its identity and model position into the landing. Opening captions are shown in the compact journey view; Show panels restores source inspection.
 
@@ -84,9 +92,23 @@ Free exploration retains the twelve-hour clock loop, with forward and reverse wr
 
 The persistent Journey / Explore navigation gives the retained world its own workspace. Explore pauses at the displayed packet UTC and opens three starting points: orbital families at near-Earth, navigation and geosynchronous scales; a local sky with place and dated-window choices; and prompts to follow the ISS, watch the distant ring or compare places at one instant. Choosing a destination clears the guide from the scene; Browse exploration brings it back. Family choices explicitly filter the population and keep overlapping identities unique. See all families together restores the complete view. Camera choices retain the shared clock; Meet a station deliberately seeks to its retained culmination and stays paused. Discover playback respects reduced motion. Inspect records opens the full source, selection, coordinate and filter controls; Explore returns to the workspace. Journey restarts the selected place’s retained night sequence.
 
+## Tonight, above you
+
+`/tonight/` leaves the dated studies and looks at the visitor's own sky. It names the next time a station crosses in sunlight under a dark sky, says in one sentence where to look, shows the crossing at twelve times its speed, and lists the next three days. It opens on the preset that matches the browser's time zone, so it is complete before anything is asked. **Use my location** and **Hold up my phone** ask only when tapped. Both are used on the device and never sent or stored.
+
+`.github/workflows/tonight.yml` runs `scripts/collect-tonight.mjs` twice a day. It makes one request each for CelesTrak's *stations* and *visual* groups and commits a small file with its source hashes to the `tonight-feed` branch, whose history is the retained source. The page reads that file; it needs no build or deployment, and no visitor contacts the provider. Elements are used for up to 72 hours here instead of the studies' 24, and the page says so. After that it gives no time at all rather than a doubtful one.
+
+Held up, the phone's angles turn the sky. An iPhone's turning angle starts anywhere, so north comes from its compass, read only while the phone is tilted like a map. `src/declination.json` corrects magnetic to true north from a coarse World Magnetic Model grid for 2027. Dragging lines the picture up by hand. A phone compass is often several degrees out.
+
+## The whole crowd, from dusk
+
+`/from-dusk/` plays one evening at one named place with all 10,642 retained Starlink satellites, a hundred times faster than life. Each is drawn while it is above the horizon and goes dark when it meets Earth's shadow. Sydney and Singapore use the evening of 2 November 2026; Zurich, Cape Town and Toronto use 1 November, so that at least 95 % of the crowd stays within 24 hours of its elements everywhere; the rest drop out. A worker calculates direct SGP4 positions every 20 seconds and the page joins them with straight lines, an error of under half a kilometre. The amber glow of a satellite going out is authored and longer than life.
+
+The journey ends on the same population seen from orbit. `scripts/compile-crowd.mjs` packs three positions, four minutes apart, for the 10,628 satellites eligible throughout; the scene turns between them with at most 8 km error. It loads during the descent. If it does not arrive, the journey repeats without it.
+
 ## Camera interaction
 
-Drag the sky to orbit Earth and scroll to zoom. Clicking a visible satellite selects and follows it; the object selector and **Focus and follow** button provide the same route without precision pointing. Attachments focus on their parent station. While following, drag around the selected object and zoom toward or away from it. **Stop following** returns to the previous Earth view; **Reset orbital view** restores the chosen whole/near framing. Zoom buttons support touch screens. Focus the sky for arrow-key orbiting, plus/minus zoom and Home reset.
+Drag the sky to orbit Earth and scroll to zoom. Clicking a visible satellite selects and follows it; the object selector and **Focus and follow** button provide the same route without precision pointing. Attachments focus on their parent station. While following, drag around the selected object and zoom toward or away from it. **Stop following** returns to the previous Earth view; **Reset orbital view** restores the chosen whole/near framing. On a touch screen, pinch with two fingers; the zoom buttons work too. Touching the scene takes over from the journey without opening the panels. Focus the sky for arrow-key orbiting, plus/minus zoom and Home reset.
 
 Camera gestures leave study time and physical positions unchanged. Follow uses the displayed packet timestamp, including direct seeks and reversal. A hidden, unavailable or expired selection ends follow. Camera distance stays within 1.08–60 Earth radii around Earth or 0.15–60 around a followed body; an ellipsoid clearance clamp prevents passing through Earth. Follow initially looks from 2.5 Earth radii outward from the body and carries its orientation in the body’s radial frame, with authored screen-size glyphs unchanged.
 
@@ -96,11 +118,19 @@ Descent captures the current orbital pose and travels to the selected observer o
 
 The globe uses pinned **Natural Earth 1:110m land**, a public-domain global reference ([terms](https://www.naturalearthdata.com/about/terms-of-use/)). All 127 polygons, 128 rings and 5,143 vertices are retained, with properties removed and coordinates rounded to four decimals. Source revision `ca96624a56bd078437bca8184e78163e5039ad19` and raw SHA-256 `9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9` are recorded in the [geography audit](docs/evidence/geography-release-2026-10-08.json). The 97,280-byte compiled geometry is bundled into the hashed application; a 2048×1024 canvas supplies the authored land/ocean palette and coastline strokes. Geodetic texture coordinates map onto WGS84 surface vertices with Greenwich on +X and east longitudes toward −Z. Source antimeridian cuts and the Antarctic closing edge are retained.
 
-Over the final 1.92 seconds of travel, an analytic WGS84 ray/ellipsoid horizon gradually covers the global geography at the declared observer height (58 m for the default Sydney preset). This avoids making the coarse globe mesh or global coastlines stand in for local terrain. The narrow blue horizon tint is authored; no skyline, terrain, atmosphere, weather or optical brightness is reconstructed. The ground remains opaque through the handoff, with the analytic layer drawn over the globe rather than two independently fading layers. Surface clipping and twilight fading apply from geographic arrival at 64% of the sequence, while the camera holds and looks up.
+Over the final 1.92 seconds of travel, an analytic WGS84 ray/ellipsoid horizon gradually covers the global geography at the declared observer height (58 m for the default Sydney preset). This avoids making the coarse globe mesh or global coastlines stand in for local terrain. The narrow blue horizon tint is authored; no atmosphere, weather or optical brightness is reconstructed. The ground remains opaque through the handoff, with the analytic layer drawn over the globe rather than two independently fading layers. Surface clipping and twilight fading apply from geographic arrival at 64% of the sequence, while the camera holds and looks up.
 
 The full panels recede during the cue. A compact view retains selected identity, UTC, speed, clock play/pause, camera pause/resume and return to orbit. **Show panels** restores the records, filters, credits and scrubbers at the same time and camera position. Manual descent scrubbing keeps the full controls open; returning to orbit restores the normal layout. Reduced motion still jumps directly to the final viewpoint.
 
 Reproduce geography offline with `node scripts/compile-geography.mjs`; raw input and capture metadata live in ignored `work/sources/geography-2026-10-08/`. The compiler verifies the source hash and CRS84 coordinate order. CI verifies the compiled hash and includes the Natural Earth notice. Neither build nor visitor contacts a map provider.
+
+## Skylines
+
+Each named place stands behind its own skyline: Sydney from Circular Quay, Zurich from the Quaibrücke, Toronto from Riverdale Park, Singapore from Merlion Park and Cape Town from the V&A Waterfront. `scripts/compile-skylines.py <cache>` measures the highest angle of the terrain and of the buildings in 3,600 directions, with Earth's curvature and standard refraction. Buildings come from the pinned Overture Maps release 2026-12-16.0 (© OpenStreetMap contributors, ODbL), terrain from the public Terrain Tiles on AWS. Only the angles ship, in `src/skylines.json` (about 20 KB compressed); see the [audit](docs/evidence/skylines-2026-12-24.json) and [notice](public/licences/skylines.txt).
+
+The skyline is drawn last, so satellites and stars pass behind it. The satellite geometry keeps using the place's declared coordinate, up to about 7 km from the viewpoint; the difference moves a station by about a degree at most. The Harbour Bridge is an authored outline from its published dimensions, because the source has buildings only. The window lights and the glow above the horizon are authored too. Trees, masts and buildings without a height or a storey count are missing. A point of your own keeps the bare horizon.
+
+From the ground, navigation and geosynchronous satellites are far too faint for the eye. While all families are shown they are drawn at a quarter of their strength there. Choosing their family, or selecting one, restores it.
 
 ## Orbital evidence and frame
 

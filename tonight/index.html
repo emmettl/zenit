@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#05090e"><title>Tonight, above you — ZENIT</title><meta name="description" content="When the Space Station next crosses your sky in sunlight, where to look, and the sky itself on your phone. Your location is optional and never leaves your device."><link rel="canonical" href="https://zenit.motionstudies.app/tonight/"><link rel="stylesheet" href="../src/tonight.css"></head>
+<body>
+ <div id="sky"></div>
+ <div id="labels" aria-hidden="true"></div>
+ <header><a href="../" aria-label="ZENIT, back to the journey">ZENIT</a><p id="clock"></p></header>
+ <p id="guide" role="status" hidden></p>
+ <main>
+  <p class="eyebrow" id="when">TONIGHT, ABOVE YOU</p>
+  <h1 id="headline">Finding the next crossing…</h1>
+  <p id="words">Reading today’s orbits.</p>
+  <p id="countdown" hidden></p>
+  <div class="actions"><button id="show" class="primary" disabled>Show me</button><button id="hold">Hold up my phone</button></div>
+  <div class="place"><label for="place">Seen from</label><select id="place"></select><button id="locate">Use my location</button></div>
+  <p id="note" role="status" hidden></p>
+  <details id="more"><summary>More crossings and how this works</summary>
+   <ol id="list"></ol>
+   <p>Only crossings a person could see are listed: the station in sunlight, at least 10° up, in a sky that has gone dark. Clouds are not known here.</p>
+   <p>The bright dot is the station. The dotted line is the way it takes. Small moving lights are other satellites from the brightest group, sunlit at this moment. Stars, ground and satellites are calculated; their sizes are drawn.</p>
+   <p>Your location and your phone’s movement are used on this device only. They are not sent or stored. Without them, choose a place and drag the sky.</p>
+   <p id="source"></p>
+   <p><a href="https://celestrak.org/NORAD/elements/">CelesTrak</a>, USSPACECOM / 18th Space Defense Squadron via Space-Track.org (<a href="https://www.space-track.org/documentation#/odr">citation</a>) · <a href="../data/stellar/NOTICE.txt">HYG 4.4 stars, CC BY-SA 4.0</a> · <a href="../licences/skylines.txt">Skylines © OpenStreetMap contributors, Overture Maps</a></p>
+  </details>
+ </main>
+ <script type="module" src="../src/tonight-entry.ts"></script><noscript><p>This page needs JavaScript and WebGL.</p></noscript>
+</body></html>

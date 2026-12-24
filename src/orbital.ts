@@ -11,7 +11,8 @@ export interface OrbitalRelease {
   study: {startUtc: string; endUtc: string; initialUtc: string}
   pass: {riseUtc: string; peakUtc: string; setUtc: string; maximumElevationDegrees: number; peakAzimuthDegrees: number; solarAltitudeDegrees: number}
 }
-export interface Propagator {baseline: SatRec; epoch: number; start: number; end: number}
+/** Elements are trusted for a day either side of their epoch unless a release says otherwise. */
+export interface Propagator {baseline: SatRec; epoch: number; start: number; end: number; maximumAge?: number}
 export interface Orbit extends Propagator {release: OrbitalRelease}
 export function readOrbit(value: unknown): Orbit {
   const r=value as OrbitalRelease
@@ -42,7 +43,7 @@ export async function loadOrbit(signal: AbortSignal,manifestPath='./data/zenit-m
   return orbit
 }
 export function orbitalState(orbit: Propagator,time: number,earthRotation?:number) {
-  if(!Number.isFinite(time)||time<orbit.start||time>orbit.end||Math.abs(time-orbit.epoch)>86400000)return null
+  if(!Number.isFinite(time)||time<orbit.start||time>orbit.end||Math.abs(time-orbit.epoch)>(orbit.maximumAge??86400000))return null
   // SGP4 mutates its record. Every sample starts from the same frozen initial state.
   const pv=sgp4({...orbit.baseline},(time-orbit.epoch)/60000)
   if(!pv||![...Object.values(pv.position),...Object.values(pv.velocity)].every(Number.isFinite))return null

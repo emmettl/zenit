@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#05090e"><title>The whole crowd, from dusk — ZENIT</title><meta name="description" content="One place, one evening, 10,642 Starlink satellites. Watch those above you cross the sky after sunset and go dark one by one as they enter Earth’s shadow."><link rel="canonical" href="https://zenit.motionstudies.app/from-dusk/"><link rel="stylesheet" href="../src/tonight.css"></head>
+<body>
+ <div id="sky"></div>
+ <div id="labels" aria-hidden="true"></div>
+ <header><a href="../" aria-label="ZENIT, back to the journey">ZENIT</a><p id="clock"></p></header>
+ <main>
+  <p class="eyebrow" id="when">STARLINK, ONE EVENING</p>
+  <h1 class="long">The whole crowd, from dusk.</h1>
+  <p id="words" role="status">Bringing in 10,642 satellites…</p>
+  <p class="tally" hidden><span id="lit"></span><span id="dark"></span></p>
+  <input id="time" type="range" min="0" max="1000" step="1" value="0" aria-label="Time of evening" disabled>
+  <div class="actions"><button id="play" class="primary" disabled>Play</button><label class="sr-only" for="place">Seen from</label><select id="place"></select></div>
+  <details id="more"><summary>What you are seeing</summary>
+   <p>The Sun has set for you, but not yet for the satellites 500 km up. Earth’s shadow climbs from the side opposite the sunset. Each satellite that meets it goes dark, until only the ones over the sunset are still lit.</p>
+   <p>Every light is one Starlink satellite with orbital data less than a day old, calculated for the evening of 1 or 2 November 2026. The tally counts those more than 10° up. The dark ones are drawn faintly; in life they vanish.</p>
+   <p>Brightness is drawn, not measured. In life most of these are at the edge of what an eye can see, and city light hides them. The amber glow of a light going out is drawn longer than it lasts. The evening runs a hundred times faster than life.</p>
+   <p id="source"></p>
+   <p><a href="https://celestrak.org/NORAD/elements/">CelesTrak</a>, USSPACECOM / 18th Space Defense Squadron via Space-Track.org (<a href="https://www.space-track.org/documentation#/odr">citation</a>, <a href="https://github.com/emmettl/zenit/blob/main/docs/evidence/large-constellations-2026-11-02.json">audit</a>) · <a href="../data/stellar/NOTICE.txt">HYG 4.4 stars, CC BY-SA 4.0</a> · <a href="../licences/skylines.txt">Skylines © OpenStreetMap contributors, Overture Maps</a></p>
+  </details>
+ </main>
+ <script type="module" src="../src/dusk-entry.ts"></script><noscript><p>This page needs JavaScript and WebGL.</p></noscript>
+</body></html>

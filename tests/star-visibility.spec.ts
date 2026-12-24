@@ -1,23 +1,27 @@
+import {OBSERVERS} from '../src/observer'
+import {skylineAltitude,skylineFor} from '../src/skyline'
 import {test,expect} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
-import {PerspectiveCamera,Quaternion} from 'three'
+import {PerspectiveCamera,Quaternion,type Vector3} from 'three'
 import {readCatalogue,skyDirections,horizonReading} from '../src/stellar'
 // Use the PNG decoder already supplied by the exact pinned Playwright dependency.
 const {PNG}=createRequire(import.meta.url)('playwright-core/lib/utilsBundle') as {PNG:{sync:{read:(bytes:Buffer)=>{width:number;height:number;data:Buffer}}}}
 const catalogue=readCatalogue(JSON.parse(readFileSync(new URL('../public/data/stellar/hyg-v44-bright-d874dfa7da5f.json',import.meta.url),'utf8')))
 
+// Buildings hide stars now; sample only the open sky above them.
+const clearOfSkyline=(ray:Vector3)=>{const at=horizonReading(ray);return at.altitude>Math.max(5,skylineAltitude(skylineFor(OBSERVERS[0])!,at.azimuth)+1)}
 test('compact sky gives isolated mid and faint catalogue stars a readable raster footprint',async({page},testInfo)=>{
   await page.setViewportSize({width:390,height:664});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/')
   const canvas=page.locator('canvas');await expect(canvas).toHaveAttribute('data-orbital-count','616')
   await page.getByRole('button',{name:'Watch Sydney pass'}).click();await page.getByRole('button',{name:'Show panels',exact:true}).click();await page.getByRole('button',{name:'Seek to pass peak'}).click()
   await expect(canvas).toHaveAttribute('data-study-time',String(Date.parse('2026-10-07T17:58:49Z')))
   await page.getByRole('button',{name:'Hide panels',exact:true}).click();await page.evaluate(()=>document.fonts.ready)
-  // Sample an explored sky direction, away from the compass's instruction strip.
-  for(let i=0;i<5;i++)await canvas.press('ArrowRight')
+  // Sample an explored sky direction, clear of the compass strip and with two isolated bright stars above the buildings.
+  for(let i=0;i<24;i++)await canvas.press('ArrowRight')
   const camera=new PerspectiveCamera(100,390/664,.1,2);camera.quaternion.copy(new Quaternion(...(await canvas.getAttribute('data-camera-rotation'))!.split(',').map(Number) as [number,number,number,number]));camera.updateMatrixWorld()
   const rays=skyDirections(catalogue.stars,'2026-10-07T17:58:49Z')
-  const points=rays.flatMap((ray,i)=>{const ndc=ray.clone().project(camera);return ndc.z> -1&&ndc.z<1&&horizonReading(ray).altitude>5?[{star:catalogue.stars[i],x:(ndc.x+1)*195,y:(1-ndc.y)*332}]:[]})
+  const points=rays.flatMap((ray,i)=>{const ndc=ray.clone().project(camera);return ndc.z> -1&&ndc.z<1&&clearOfSkyline(ray)?[{star:catalogue.stars[i],x:(ndc.x+1)*195,y:(1-ndc.y)*332}]:[]})
   const exclusions=await page.locator('header:visible,.mode-navigation:visible,.composition:visible,.controls:visible,.horizon-compass:visible,.sky-star-label:visible,.iss-marker:visible').all().then(nodes=>Promise.all(nodes.map(node=>node.boundingBox())))
   const samples=points.filter(point=>point.x>12&&point.x<378&&point.y>12&&point.y<652&&!exclusions.some(box=>box&&point.x>box.x-12&&point.x<box.x+box.width+12&&point.y>box.y-12&&point.y<box.y+box.height+12)&&!points.some(other=>other!==point&&Math.hypot(other.x-point.x,other.y-point.y)<10))
   const onBytes=await page.screenshot({scale:'css',path:testInfo.outputPath('compact-stars.png')}),on=PNG.sync.read(onBytes)

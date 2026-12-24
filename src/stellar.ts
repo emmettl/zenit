@@ -39,13 +39,13 @@ export function readCatalogue(value: unknown): Catalogue {
   return { stars, source, epoch: 2000 }
 }
 
-export async function loadCatalogue(signal: AbortSignal): Promise<Catalogue> {
-  const manifestResponse = await fetch('./data/zenit-manifest.json', { signal })
+export async function loadCatalogue(signal: AbortSignal,root='./'): Promise<Catalogue> {
+  const manifestResponse = await fetch(root+'data/zenit-manifest.json', { signal })
   if (!manifestResponse.ok) throw new Error('Stellar manifest could not be loaded')
   const manifest = await manifestResponse.json()
   const evidence = manifest.evidence?.stellar
   if (!Number.isFinite(Date.parse(manifest.sky?.orientationTimeUtc)) || !evidence || !/^stellar\/hyg-v44-bright-[a-f0-9]{12}\.json$/.test(evidence.file) || !/^[a-f0-9]{64}$/.test(evidence.sha256)) throw new Error('Stellar release is unavailable')
-  const response = await fetch('./data/' + evidence.file, { signal })
+  const response = await fetch(root+'data/' + evidence.file, { signal })
   if (!response.ok) throw new Error('Stellar catalogue could not be loaded')
   const bytes = await response.arrayBuffer()
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), x=>x.toString(16).padStart(2,'0')).join('')

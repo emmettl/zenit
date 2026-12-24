@@ -1,0 +1,10 @@
+{
+  "file": "./data/orbital/crowd-35cdaad06166.json",
+  "sha256": "35cdaad061669dfca89711f893f1da01937c73e9aa11e5e3bf8a99542407a706",
+  "records": 10628,
+  "startUtc": "2026-11-02T10:30:00.000Z",
+  "stepSeconds": 240,
+  "samples": 3,
+  "sourceSha256": "fecda3965828fdf9e7fb72dc8f4ef7a6b2283d7d1de530ff2e51a5f364ea5670",
+  "maximumInterpolationErrorKm": 8.1
+}
