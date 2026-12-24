@@ -1,7 +1,7 @@
 import {ClampToEdgeWrapping,DataTexture,FloatType,NearestFilter,PlaneGeometry,Mesh,RGBAFormat,Scene,ShaderMaterial,Vector3,type Matrix4,type PerspectiveCamera} from 'three'
 import {observerNormal} from './camera'
 import type {ObserverLocation} from './observer'
-import source from './skylines.json'
+import source from './skylines.json' with {type:'json'}
 
 interface Span {start:number;archTop:number[];archLow:number[];deckTop:number[];deckLow:number[]}
 interface Profile {viewpoint:string;latitude:number;longitude:number;terrain:number[];built:number[];span?:Span}

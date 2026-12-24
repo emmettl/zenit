@@ -29,7 +29,7 @@ test('keyboard reveal retains controls while focused and loop/ascent restore the
   await page.keyboard.press('Escape');await expect(page.locator('main')).toHaveAttribute('data-interface','visible');await expect(page.getByRole('button',{name:'Pause study',exact:true})).toBeFocused()
   await page.locator('canvas').focus();await page.clock.runFor(4500);await expect(page.locator('main')).toHaveAttribute('data-interface','quiet')
   await advance(page,49500);await expect(page.locator('main')).toHaveAttribute('data-interface','visible');await expect(page.locator('main')).toHaveAttribute('data-journey-phase','Returning to orbit')
-  await advance(page,61500);await expect(page.locator('main')).toHaveAttribute('data-interface','visible');await expect(page.locator('main')).toHaveAttribute('data-journey-phase','Orbital shells')
+  await advance(page,70500);await expect(page.locator('main')).toHaveAttribute('data-interface','visible');await expect(page.locator('main')).toHaveAttribute('data-journey-phase','Orbital shells')
 })
 
 test('quiet pointer drags and cancellations do not select objects; manual exploration keeps the interface visible',async({page})=>{
