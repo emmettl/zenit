@@ -5,6 +5,11 @@ async function tonight(page:Page,feed:'fresh'|'missing'='fresh'){
   await page.route('**/tonight-feed/tonight.json',route=>feed==='fresh'?route.fulfill({path:'tests/fixtures/tonight.json',contentType:'application/json',headers:{'access-control-allow-origin':'*'}}):route.abort())
   await page.clock.install({time:new Date(now)});await page.goto('/tonight/')
 }
+/** The visitor's answer about movement. Browsers differ in what they assume when nobody is there to ask. */
+const motion=(page:Page,answer:'granted'|'denied')=>page.addInitScript(answer=>{
+  const type=(window as unknown as {DeviceOrientationEvent?:object}).DeviceOrientationEvent??class extends Event{}
+  Object.assign(type,{requestPermission:async()=>answer});Object.assign(window,{DeviceOrientationEvent:type})
+},answer)
 test.describe('tonight, above you',()=>{
   test.use({timezoneId:'Europe/Zurich'})
   test('names the next seen crossing for the likely place without asking for anything, and shows it',async({page})=>{
@@ -22,7 +27,7 @@ test.describe('tonight, above you',()=>{
   })
   test('uses a given location on the device only, and turns the sky with the phone',async({page})=>{
     const sent:string[]=[];page.on('request',request=>sent.push(request.url()+(request.postData()??'')))
-    await page.addInitScript(()=>{navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:47.4123,longitude:8.4321,altitude:null}} as GeolocationPosition);if(!('DeviceOrientationEvent' in window))Object.assign(window,{DeviceOrientationEvent:Event})})
+    await page.addInitScript(()=>{navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:47.4123,longitude:8.4321,altitude:null}} as GeolocationPosition)});await motion(page,'granted')
     await tonight(page);await expect(page.locator('#headline')).toContainText('Look up at',{timeout:20000});await page.getByRole('button',{name:'Use my location'}).click();await expect(page.locator('#place')).toHaveValue('own');await expect(page.locator('#headline')).toContainText('Look up at');await expect(canvas(page)).toHaveAttribute('data-skyline','none')
     // A phone reports its direction all the time, so keep the last reading coming; the burst settles the smoothing.
     const turn=(alpha:number,beta:number,heading:number)=>page.evaluate(v=>{
@@ -32,8 +37,12 @@ test.describe('tonight, above you',()=>{
     await turn(0,120,0);await page.getByRole('button',{name:'Hold up my phone'}).click();await expect(page.locator('body')).toHaveAttribute('data-mode','held');await turn(0,120,0);await expect(page.locator('#guide')).toContainText('flat like a map');await turn(0,30,0);await expect(canvas(page)).toHaveAttribute('data-held','true');await turn(0,115,180);await expect(page.locator('#guide')).toContainText('Turn')
     await page.getByRole('button',{name:'Put it down'}).click();await expect(canvas(page)).toHaveAttribute('data-held','false');expect(sent.filter(x=>x.includes('47.4')||x.includes('8.43'))).toEqual([])
   })
+  test('stays whole for a visitor who keeps movement private',async({page})=>{
+    await motion(page,'denied');await tonight(page);await expect(page.locator('#headline')).toContainText('Look up at',{timeout:20000});await page.getByRole('button',{name:'Hold up my phone'}).click()
+    await expect(page.locator('#note')).toContainText('No movement access, and that is fine');await expect(page.locator('body')).toHaveAttribute('data-mode','page');await expect(page.locator('#headline')).toContainText('Look up at')
+  })
   test('a silent device is told so, and a second try gets its full wait',async({page})=>{
-    await page.addInitScript(()=>{if(!('DeviceOrientationEvent' in window))Object.assign(window,{DeviceOrientationEvent:Event})})
+    await motion(page,'granted')
     await tonight(page);await expect(page.locator('#headline')).toContainText('Look up at',{timeout:20000});await page.clock.pauseAt(new Date(Date.parse(now)+600000))
     const body=page.locator('body');await page.getByRole('button',{name:'Hold up my phone'}).click();await expect(body).toHaveAttribute('data-mode','held');await page.clock.runFor(1500)
     await page.getByRole('button',{name:'Put it down'}).click();await page.getByRole('button',{name:'Hold up my phone'}).click();await page.clock.runFor(1500);await expect(body).toHaveAttribute('data-mode','held')
